@@ -1,3 +1,9 @@
+# AgriDesignBench 0.1.1
+
+* Improved cross-platform test stability in `test-milestone5-models.R` by using `nlme::glsControl(opt = "optim")` for the reference `corExp` fit on Linux (`nlminb` false-convergence avoidance).
+* Updated `scripts/generate_rd.R` and regenerated `man/*.Rd` usage sections to wrap lines within 85 characters cleanly for `--as-cran`.
+* Excluded `LICENSE.md` and `data-raw/` in `.Rbuildignore` and resolved unused local variables, compound semicolons, and long source lines for strict `lintr` and `codetools` checks.
+
 # AgriDesignBench 0.1.0
 
 * Initial release of the **AgriDesignBench** framework for reproducible benchmarking of agricultural experimental designs.

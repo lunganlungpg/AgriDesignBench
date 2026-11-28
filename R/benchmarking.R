@@ -159,7 +159,7 @@ derive_iteration_streams <- function(master_seed, n_iter, n_strategies) {
 
   RNGkind("L'Ecuyer-CMRG")
   set.seed(as.integer(master_seed))
-  cur_stream <- .Random.seed
+  cur_stream <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
 
   field_seeds <- vector("list", n_iter)
   miss_seeds <- vector("list", n_iter)
@@ -426,13 +426,14 @@ run_benchmark <- function(scenarios,
         )
       })
     } else {
-      .adb_worker_payload <- list(
+      payload_env <- new.env(parent = emptyenv())
+      payload_env$.adb_worker_payload <- list(
         sc_obj = sc, strat_list = strategies,
         f_seeds = streams$field, m_seeds = streams$miss,
         d_seeds = streams$design, fixed_des = fixed_des_list,
         K_contrast = K_mat, alpha_val = alpha, padj_m = p_adjust
       )
-      parallel::clusterExport(cl, varlist = ".adb_worker_payload", envir = environment())
+      parallel::clusterExport(cl, varlist = ".adb_worker_payload", envir = payload_env)
       parallel::parLapply(cl, seq_len(n_iter), .worker_exec_iter)
     }
 

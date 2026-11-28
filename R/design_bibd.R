@@ -161,8 +161,10 @@ solve_bibd_incidence <- function(v, b, r, k, lambda) {
         cols <- sample.int(b, 2L)
         if (N_cur[rows[1L], cols[1L]] == 1L && N_cur[rows[2L], cols[2L]] == 1L &&
             N_cur[rows[1L], cols[2L]] == 0L && N_cur[rows[2L], cols[1L]] == 0L) {
-          N_cur[rows[1L], cols[1L]] <- 0L; N_cur[rows[2L], cols[2L]] <- 0L
-          N_cur[rows[1L], cols[2L]] <- 1L; N_cur[rows[2L], cols[1L]] <- 1L
+          N_cur[rows[1L], cols[1L]] <- 0L
+          N_cur[rows[2L], cols[2L]] <- 0L
+          N_cur[rows[1L], cols[2L]] <- 1L
+          N_cur[rows[2L], cols[1L]] <- 1L
         }
       }
       conc <- tcrossprod(N_cur)
@@ -174,12 +176,17 @@ solve_bibd_incidence <- function(v, b, r, k, lambda) {
       for (step in seq_len(max_swaps)) {
         rows <- sample.int(v, 2L)
         cols <- sample.int(b, 2L)
-        r1 <- rows[1L]; r2 <- rows[2L]; c1 <- cols[1L]; c2 <- cols[2L]
+        r1 <- rows[1L]
+        r2 <- rows[2L]
+        c1 <- cols[1L]
+        c2 <- cols[2L]
         if (!(N_cur[r1, c1] == 1L && N_cur[r2, c2] == 1L &&
               N_cur[r1, c2] == 0L && N_cur[r2, c1] == 0L)) {
           if (N_cur[r1, c2] == 1L && N_cur[r2, c1] == 1L &&
               N_cur[r1, c1] == 0L && N_cur[r2, c2] == 0L) {
-            tmp <- c1; c1 <- c2; c2 <- tmp
+            tmp <- c1
+            c1 <- c2
+            c2 <- tmp
           } else {
             next
           }
@@ -187,8 +194,10 @@ solve_bibd_incidence <- function(v, b, r, k, lambda) {
         # Evaluate delta energy from rectangle swap (r1,c1)->0, (r2,c2)->0, (r1,c2)->1, (r2,c1)->1
         # Only concurrences involving r1 or r2 (excluding pair (r1,r2)) change!
         N_try <- N_cur
-        N_try[r1, c1] <- 0L; N_try[r2, c2] <- 0L
-        N_try[r1, c2] <- 1L; N_try[r2, c1] <- 1L
+        N_try[r1, c1] <- 0L
+        N_try[r2, c2] <- 0L
+        N_try[r1, c2] <- 1L
+        N_try[r2, c1] <- 1L
         conc_try <- tcrossprod(N_try)
         new_e <- sum((conc_try[upper.tri(conc_try)] - lambda)^2)
         if (new_e == 0) return(N_try)

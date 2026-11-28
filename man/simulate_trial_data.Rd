@@ -3,7 +3,11 @@
 \alias{simulate_trial_data}
 \title{Simulate Trial Data from a Design, Trend, Covariance, and Missingness Spec}
 \usage{
-simulate_trial_data(design, trend_type = "homogeneous", trend_params = list(), cov_spec = NULL, error_type = "independent", sigma2 = 1, nugget = 0, error_params = list(), distribution = "gaussian", dist_params = list(), mu = 0, prop_miss = 0, miss_mechanism = "MCAR", miss_params = list(), seed = NULL)
+simulate_trial_data(design, trend_type = "homogeneous", trend_params = list(),
+        cov_spec = NULL, error_type = "independent", sigma2 = 1, nugget = 0,
+        error_params = list(), distribution = "gaussian", dist_params = list(),
+        mu = 0, prop_miss = 0, miss_mechanism = "MCAR", miss_params = list(),
+        seed = NULL)
 }
 \arguments{
 \item{design}{An \code{agri_design} object.}

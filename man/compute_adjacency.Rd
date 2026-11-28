@@ -3,7 +3,8 @@
 \alias{compute_adjacency}
 \title{Compute Spatial Plot Adjacency Matrix}
 \usage{
-compute_adjacency(field, type = c("rook", "queen"), row_normalized = FALSE, sparse = TRUE)
+compute_adjacency(field, type = c("rook", "queen"), row_normalized = FALSE,
+        sparse = TRUE)
 }
 \arguments{
 \item{field}{An \code{agri_field} object.}

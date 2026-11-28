@@ -119,11 +119,9 @@ design_spatial_optimal <- function(field,
   X_nuis <- switch(
     nuisance_terms,
     intercept = matrix(1, nrow = n, ncol = 1L),
-    row_col = {
-      rf <- factor(field$plots$row)
-      cf <- factor(field$plots$col)
-      stats::model.matrix(~ rf + cf)
-    },
+    row_col = stats::model.matrix(
+      ~ factor(field$plots$row) + factor(field$plots$col)
+    ),
     linear_trend = cbind(1, field$plots$x_norm, field$plots$y_norm)
   )
 
@@ -215,7 +213,8 @@ design_spatial_optimal <- function(field,
         for (it in seq_len(as.integer(max_iter))) {
           p1 <- sample.int(n, 1L)
           p2 <- sample.int(n, 1L)
-          a1 <- cur_a[p1]; a2 <- cur_a[p2]
+          a1 <- cur_a[p1]
+          a2 <- cur_a[p2]
           if (a1 == a2) next
 
           d1 <- Q_w[, p2] - Q_w[, p1]
@@ -239,9 +238,12 @@ design_spatial_optimal <- function(field,
 
           dphi <- new_phi - cur_phi
           if (dphi <= 0 || stats::runif(1L) < exp(-dphi / temp)) {
-            cur_a[p1] <- a2; cur_a[p2] <- a1
-            X_trt[p1, a1] <- 0; X_trt[p1, a2] <- 1
-            X_trt[p2, a2] <- 0; X_trt[p2, a1] <- 1
+            cur_a[p1] <- a2
+            cur_a[p2] <- a1
+            X_trt[p1, a1] <- 0
+            X_trt[p1, a2] <- 1
+            X_trt[p2, a2] <- 0
+            X_trt[p2, a1] <- 1
             M_mat[, a1] <- M_mat[, a1] + d1
             M_mat[, a2] <- M_mat[, a2] - d1
             C_gls <- C_try
@@ -275,7 +277,8 @@ design_spatial_optimal <- function(field,
         if (isTRUE(field$is_rectangular)) {
           sym_list <- list()
           sym_phis <- numeric(0L)
-          R_g <- field$nrows; C_g <- field$ncols
+          R_g <- field$nrows
+          C_g <- field$ncols
           for (idx_c in seq_along(cand_list)) {
             vec <- cand_list[[idx_c]]
             mat <- matrix(0L, R_g, C_g)

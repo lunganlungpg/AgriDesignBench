@@ -3,7 +3,8 @@
 \alias{design_latin_square}
 \title{Generate a Latin Square or Replicated Latin Squares Design}
 \usage{
-design_latin_square(field, treatments, n_square_rows = 1L, n_square_cols = 1L, burn_in = NULL, seed = NULL)
+design_latin_square(field, treatments, n_square_rows = 1L, n_square_cols = 1L,
+        burn_in = NULL, seed = NULL)
 }
 \arguments{
 \item{field}{An \code{agri_field} object (must be complete rectangular).}

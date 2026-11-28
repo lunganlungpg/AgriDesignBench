@@ -115,7 +115,7 @@ test_that("CRD and RCBD satisfy mathematical constraints, tiling, ANOVA match, a
   expect_true(all(p_vals > 0.001))
 })
 
-test_that("Latin square enforces t x t orthogonality, rejects 12x12 t=6 single, and samples both 4x4 isotopy classes", {
+test_that("Latin square enforces orthogonality, rejects 12x12 t=6 single, samples isotopy classes", {
   fld6 <- create_field_grid(6, 6)
   trt6 <- define_treatments(6)
   d_ls6 <- design_latin_square(fld6, trt6, seed = 42)

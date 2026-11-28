@@ -3,7 +3,8 @@
 \alias{design_bibd}
 \title{Generate a Balanced Incomplete Block Design (BIBD)}
 \usage{
-design_bibd(treatments, k, b = NULL, r = NULL, lambda = NULL, field = NULL, block_rows = NULL, block_cols = NULL, seed = NULL)
+design_bibd(treatments, k, b = NULL, r = NULL, lambda = NULL, field = NULL,
+        block_rows = NULL, block_cols = NULL, seed = NULL)
 }
 \arguments{
 \item{treatments}{An \code{agri_treatments} object or integer \eqn{v \ge 3}.}

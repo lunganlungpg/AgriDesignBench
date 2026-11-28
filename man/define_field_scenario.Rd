@@ -3,7 +3,10 @@
 \alias{define_field_scenario}
 \title{Define a Simulation Field Scenario}
 \usage{
-define_field_scenario(name, field, treatments, trend_type = "homogeneous", trend_params = list(), error_type = "independent", sigma2 = 1, nugget = 0, error_params = list(), distribution = "gaussian", dist_params = list(), mu = 0, prop_miss = 0, miss_mechanism = "MCAR", miss_params = list())
+define_field_scenario(name, field, treatments, trend_type = "homogeneous",
+        trend_params = list(), error_type = "independent", sigma2 = 1, nugget = 0,
+        error_params = list(), distribution = "gaussian", dist_params = list(),
+        mu = 0, prop_miss = 0, miss_mechanism = "MCAR", miss_params = list())
 }
 \arguments{
 \item{name}{Unique character identifier for the scenario.}

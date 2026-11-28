@@ -4,7 +4,9 @@
 \alias{print.agri_benchmark}
 \title{Run a Reproducible Monte Carlo Design Benchmarking Study}
 \usage{
-run_benchmark(scenarios, strategies, n_iter = 1000L, alpha = 0.05, contrasts = "pairwise", p_adjust = "holm", fixed_layouts = FALSE, n_cores = 1L, master_seed = 2026L, baseline_strategy = NULL, verbose = TRUE)
+run_benchmark(scenarios, strategies, n_iter = 1000L, alpha = 0.05,
+        contrasts = "pairwise", p_adjust = "holm", fixed_layouts = FALSE,
+        n_cores = 1L, master_seed = 2026L, baseline_strategy = NULL, verbose = TRUE)
 
 \method{print}{agri_benchmark}(x, ...)
 }

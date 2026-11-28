@@ -106,7 +106,6 @@ summarize_simulation_metrics <- function(records, baseline_strategy = NULL) {
     }
 
     theta_true <- rec$theta_true
-    q <- length(theta_true)
     est_mat <- rec$est_mat[, valid_mask, drop = FALSE]     # q x M_val
     se_mat <- rec$se_mat[, valid_mask, drop = FALSE]       # q x M_val
     pval_mat <- rec$pval_mat[, valid_mask, drop = FALSE]   # q x M_val
@@ -133,7 +132,6 @@ summarize_simulation_metrics <- function(records, baseline_strategy = NULL) {
     rmse_mcse <- if (rmse > 0) mse_mcse / (2 * rmse) else 0
 
     emp_var_j <- apply(est_mat, 1L, stats::var)
-    emp_se_j <- sqrt(emp_var_j)
     emp_se <- sqrt(mean(emp_var_j))
     emp_se_mcse <- emp_se / sqrt(2 * (M_val - 1))
 
@@ -295,7 +293,8 @@ add_relative_efficiency <- function(df, records, baseline_strategy = NULL) {
           if (sum(both) >= 3L && r_i != b_row) {
             err_b <- colMeans((rec_b$est_mat[, both, drop = FALSE] - rec_b$theta_true)^2)
             err_t <- colMeans((rec_t$est_mat[, both, drop = FALSE] - rec_t$theta_true)^2)
-            mb <- mean(err_b); mt <- mean(err_t)
+            mb <- mean(err_b)
+            mt <- mean(err_t)
             if (mt > 0) {
               # Var(mb/mt) approx (1/mt^2)*Var(mb)/m + (mb^2/mt^4)*Var(mt)/m - 2*(mb/mt^3)*Cov(mb,mt)/m
               m_j <- sum(both)

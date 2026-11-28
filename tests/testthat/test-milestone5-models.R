@@ -50,7 +50,7 @@ test_that("Compatibility guard blocks invalid or unflagged misspecified models",
   expect_equal(fit_mis$compatibility$classification, "misspecified")
 })
 
-test_that("Mixed-effects REML (lmm_block, lmm_rowcol) matches nlme::lme and exact KR df on balanced designs", {
+test_that("Mixed-effects REML matches nlme::lme and exact KR df on balanced designs", {
   # 1) Balanced RCBD: LMM with positive block variance must match fixed RCBD treatment contrasts & KR df!
   fld <- create_field_grid(6, 6)
   trt <- define_treatments(6, effects = c(-1, -1, 0, 0, 1, 1))
@@ -124,10 +124,12 @@ test_that("Spatial GLS (AR1xAR1 + nugget, Exp) and 2D P-Spline fit cleanly and r
   # Cross-check gls_exp REML treatment estimates against nlme::gls(corExp(nugget = TRUE))
   gls_ref <- nlme::gls(y ~ 0 + treatment, data = td_sp$data,
                        correlation = nlme::corExp(form = ~ x + y, nugget = TRUE),
-                       method = "REML")
+                       method = "REML",
+                       control = nlme::glsControl(opt = "optim"))
   expect_equal(unname(fit_exp$tau_hat), unname(coef(gls_ref)), tolerance = 5e-3)
 
-  # Diagnostics: raw residuals of OLS show strong positive Moran's I, whereas spatial AR1xAR1 whitened residuals remove autocorrelation
+  # Diagnostics: raw residuals of OLS show strong positive Moran's I,
+  # whereas spatial AR1xAR1 whitened residuals remove autocorrelation
   diag_ols <- diagnose_fit(fit_ols)
   diag_ar <- diagnose_fit(fit_ar)
   expect_gt(diag_ols$morans_i_raw$I, 0.25)

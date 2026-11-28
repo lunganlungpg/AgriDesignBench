@@ -4,7 +4,9 @@
 \alias{print.agri_field}
 \title{Create a Rectangular or Masked Agricultural Field Grid}
 \usage{
-create_field_grid(nrows, ncols, row_spacing = 1, col_spacing = 1, active_mask = NULL, plot_id_order = c("row_major", "serpentine", "col_major"))
+create_field_grid(nrows, ncols, row_spacing = 1, col_spacing = 1,
+        active_mask = NULL,
+        plot_id_order = c("row_major", "serpentine", "col_major"))
 
 \method{print}{agri_field}(x, ...)
 }

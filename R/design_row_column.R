@@ -115,7 +115,10 @@ design_row_column <- function(field,
         c1s <- sample.int(C, n_iter, replace = TRUE)
         c2s <- sample.int(C, n_iter, replace = TRUE)
         for (it in seq_len(n_iter)) {
-          r1 <- r1s[it]; r2 <- r2s[it]; c1 <- c1s[it]; c2 <- c2s[it]
+          r1 <- r1s[it]
+          r2 <- r2s[it]
+          c1 <- c1s[it]
+          c2 <- c2s[it]
           if (r1 != r2 && c1 != c2) {
             u <- M[r1, c1]
             v <- M[r1, c2]
@@ -176,7 +179,9 @@ design_row_column <- function(field,
         p2 <- sample.int(N, 1L)
         if (p1 == p2 || M[p1] == M[p2]) next
         M_try <- M
-        tmp <- M_try[p1]; M_try[p1] <- M_try[p2]; M_try[p2] <- tmp
+        tmp <- M_try[p1]
+        M_try[p1] <- M_try[p2]
+        M_try[p2] <- tmp
         cand <- eval_rc_obj(M_try)
         if (cand$score <= cur$score + 1e-12) {
           M <- M_try

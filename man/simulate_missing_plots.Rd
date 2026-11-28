@@ -3,7 +3,9 @@
 \alias{simulate_missing_plots}
 \title{Simulate Missing Experimental Units and Crop Failures}
 \usage{
-simulate_missing_plots(field, prop_miss = 0, mechanism = c("MCAR", "MAR_spatial", "MNAR_threshold"), y_latent = NULL, params = list(), seed = NULL)
+simulate_missing_plots(field, prop_miss = 0,
+        mechanism = c("MCAR", "MAR_spatial", "MNAR_threshold"), y_latent = NULL,
+        params = list(), seed = NULL)
 }
 \arguments{
 \item{field}{An \code{agri_field} object.}

@@ -48,11 +48,27 @@ diagnose_fit <- function(fit) {
 
   # 2. Homoscedasticity: Brown-Forsythe test across treatments
   bf_res <- tryCatch({
-    grp <- df_obs$trt_factor
-    meds <- stats::ave(r_raw, grp, FUN = stats::median)
-    z_bf <- abs(r_raw - meds)
-    an <- stats::anova(stats::lm(z_bf ~ grp))
-    list(f_stat = an$`F value`[1L], p_value = an$`Pr(>F)`[1L])
+    grp <- droplevels(df_obs$trt_factor)
+    z_vals <- abs(r_raw - stats::ave(r_raw, grp, FUN = stats::median))
+    g_n <- tabulate(grp)
+    g_m <- as.numeric(tapply(z_vals, grp, mean))
+    ok_g <- g_n > 0L
+    g_n <- g_n[ok_g]
+    g_m <- g_m[ok_g]
+    k_g <- length(g_n)
+    n_tot <- length(z_vals)
+    grand_m <- mean(z_vals)
+    ss_between <- sum(g_n * (g_m - grand_m)^2)
+    ss_within <- max(0, sum((z_vals - grand_m)^2) - ss_between)
+    df1 <- k_g - 1L
+    df2 <- n_tot - k_g
+    f_val <- if (df1 > 0L && df2 > 0L && ss_within > 0) {
+      (ss_between / df1) / (ss_within / df2)
+    } else {
+      NA_real_
+    }
+    p_val <- if (is.na(f_val)) NA_real_ else stats::pf(f_val, df1, df2, lower.tail = FALSE)
+    list(f_stat = f_val, p_value = p_val)
   }, error = function(e) list(f_stat = NA_real_, p_value = NA_real_))
 
   # 3. Spatial autocorrelation: Rook Moran's I on observed coordinates

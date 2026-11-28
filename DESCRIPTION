@@ -1,6 +1,6 @@
 Package: AgriDesignBench
 Title: Reproducible Benchmarking Framework for Agricultural Experimental Designs
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: c(
     person("Lunganlung", "P. G.", role = c("aut", "cre"),
            email = "lunganlung@icar.gov.in"))

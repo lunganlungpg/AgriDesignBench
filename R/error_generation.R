@@ -277,7 +277,8 @@ build_covariance_matrix <- function(field,
           phi1_p <- phi0 * exp(ns_grad * xn[p])
           phi2_p <- ratio * phi0 * exp(-0.5 * ns_grad * yn[p])
           th_p <- theta0 + theta_grad * yn[p]
-          ct <- cos(th_p); st <- sin(th_p)
+          ct <- cos(th_p)
+          st <- sin(th_p)
           Q <- matrix(c(ct, st, -st, ct), nrow = 2L, ncol = 2L)
           tensors[, , p] <- Q %*% diag(c(phi1_p^2, phi2_p^2), nrow = 2L) %*% t(Q)
         }
@@ -298,7 +299,8 @@ build_covariance_matrix <- function(field,
       if (n >= 2L) {
         for (a in seq_len(n - 1L)) {
           Sa <- tensors[, , a]
-          xa <- xp[a]; ya <- yp[a]
+          xa <- xp[a]
+          ya <- yp[a]
           for (b in seq(a + 1L, n)) {
             S_mid <- 0.5 * (Sa + tensors[, , b])
             det_mid <- S_mid[1L, 1L] * S_mid[2L, 2L] - S_mid[1L, 2L] * S_mid[2L, 1L]

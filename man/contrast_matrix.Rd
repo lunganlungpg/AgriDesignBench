@@ -3,7 +3,8 @@
 \alias{contrast_matrix}
 \title{Build Treatment Contrast Matrix}
 \usage{
-contrast_matrix(treatments, type = c("pairwise", "control", "helmert", "custom"), ref = 1L, custom_matrix = NULL)
+contrast_matrix(treatments, type = c("pairwise", "control", "helmert", "custom"),
+        ref = 1L, custom_matrix = NULL)
 }
 \arguments{
 \item{treatments}{Either an \code{agri_treatments} object or a positive integer \eqn{t \ge 2}.}

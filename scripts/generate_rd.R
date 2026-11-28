@@ -12,7 +12,9 @@ dir.create("man", showWarnings = FALSE, recursive = TRUE)
 format_default <- function(val) {
   if (missing(val)) return(NULL)
   if (is.symbol(val) && !nzchar(as.character(val))) return(NULL)
-  paste(deparse(val, width.cutoff = 500L), collapse = " ")
+  one_line <- paste(deparse(val, width.cutoff = 500L), collapse = " ")
+  if (nchar(one_line) <= 65L) return(one_line)
+  deparse(val, width.cutoff = 50L)
 }
 
 format_usage_fn <- function(fn_name, fn_obj, is_s3_print = FALSE) {
@@ -21,15 +23,53 @@ format_usage_fn <- function(fn_name, fn_obj, is_s3_print = FALSE) {
   nms <- names(args)
   for (i in seq_along(args)) {
     def <- format_default(args[[i]])
-    parts[i] <- if (is.null(def)) nms[i] else paste0(nms[i], " = ", def)
+    if (is.null(def)) {
+      parts[i] <- nms[i]
+    } else if (length(def) == 1L) {
+      parts[i] <- paste0(nms[i], " = ", def)
+    } else {
+      parts[i] <- paste(
+        c(paste0(nms[i], " = ", def[1L]), paste0("  ", trimws(def[-1L]))),
+        collapse = "\n"
+      )
+    }
   }
-  sig <- paste(parts, collapse = ", ")
-  if (is_s3_print && grepl("^(print|summary)\\.", fn_name)) {
+  prefix <- if (is_s3_print && grepl("^(print|summary)\\.", fn_name)) {
     meth <- sub("\\..*$", "", fn_name)
     cls <- sub("^[^.]+\\.", "", fn_name)
-    return(sprintf("\\method{%s}{%s}(%s)", meth, cls, sig))
+    sprintf("\\method{%s}{%s}(", meth, cls)
+  } else {
+    sprintf("%s(", fn_name)
   }
-  sprintf("%s(%s)", fn_name, sig)
+  indent_str <- strrep(" ", min(nchar(prefix), 8L))
+  max_w <- 85L
+  if (length(parts) == 0L) return(paste0(prefix, ")"))
+
+  lines <- character(0L)
+  cur <- prefix
+  for (i in seq_along(parts)) {
+    sep <- if (i < length(parts)) ", " else ")"
+    tok <- paste0(parts[i], sep)
+    has_nl <- grepl("\n", tok, fixed = TRUE)
+    cand <- paste0(cur, tok)
+    if (!has_nl && nchar(cand) <= max_w) {
+      cur <- cand
+    } else {
+      if (nzchar(trimws(cur)) && cur != prefix) {
+        lines <- c(lines, sub(", $", ",", cur))
+        cur <- paste0(indent_str, tok)
+      } else {
+        cur <- cand
+      }
+      if (grepl("\n", cur, fixed = TRUE)) {
+        split_tok <- strsplit(cur, "\n", fixed = TRUE)[[1L]]
+        lines <- c(lines, split_tok[-length(split_tok)])
+        cur <- paste0(indent_str, trimws(split_tok[length(split_tok)]))
+      }
+    }
+  }
+  lines <- c(lines, cur)
+  paste(lines, collapse = "\n")
 }
 
 parse_roxy_blocks <- function(filepath) {

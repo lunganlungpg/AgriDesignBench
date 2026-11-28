@@ -3,7 +3,8 @@
 \alias{design_alpha_lattice}
 \title{Generate an Alpha-Lattice Resolvable Incomplete Block Design}
 \usage{
-design_alpha_lattice(treatments, k, r, field = NULL, rep_rows = NULL, rep_cols = NULL, block_rows = NULL, block_cols = NULL, seed = NULL)
+design_alpha_lattice(treatments, k, r, field = NULL, rep_rows = NULL,
+        rep_cols = NULL, block_rows = NULL, block_cols = NULL, seed = NULL)
 }
 \arguments{
 \item{treatments}{An \code{agri_treatments} object or integer \eqn{v \ge 4}.}

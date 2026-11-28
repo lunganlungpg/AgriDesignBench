@@ -3,7 +3,8 @@
 \alias{validate_covariance_matrix}
 \title{Validate a Spatial Covariance Matrix}
 \usage{
-validate_covariance_matrix(Sigma, tol_sym = 1e-10, tol_pd = 1e-12, max_cond = 1e+10, warn_ill_conditioned = TRUE)
+validate_covariance_matrix(Sigma, tol_sym = 1e-10, tol_pd = 1e-12, max_cond = 1e+10,
+        warn_ill_conditioned = TRUE)
 }
 \arguments{
 \item{Sigma}{Numeric square matrix of dimension \eqn{N \times N}.}

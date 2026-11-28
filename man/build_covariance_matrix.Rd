@@ -3,7 +3,10 @@
 \alias{build_covariance_matrix}
 \title{Build a Validated Spatial Error Covariance Specification}
 \usage{
-build_covariance_matrix(field, error_type = c("independent", "ar1_row", "ar1_col", "ar1xar1", "exp", "gaus", "anisotropic", "nonstationary"), sigma2 = 1, nugget = 0, params = list(), plot_sd = NULL)
+build_covariance_matrix(field,
+        error_type = c("independent", "ar1_row", "ar1_col", "ar1xar1", "exp", 
+        "gaus", "anisotropic", "nonstationary"),sigma2 = 1, nugget = 0,
+        params = list(), plot_sd = NULL)
 }
 \arguments{
 \item{field}{An \code{agri_field} object.}

@@ -3,7 +3,8 @@
 \alias{define_benchmark_strategy}
 \title{Define a Competing (Design, Analysis Model) Benchmark Strategy}
 \usage{
-define_benchmark_strategy(name, design_fn, design_args = list(), model_type = "auto", spatial_nuisance = "none", allow_misspecified = FALSE)
+define_benchmark_strategy(name, design_fn, design_args = list(),
+        model_type = "auto", spatial_nuisance = "none", allow_misspecified = FALSE)
 }
 \arguments{
 \item{name}{Unique character name for the strategy.}

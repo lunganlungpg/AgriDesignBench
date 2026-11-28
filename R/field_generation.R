@@ -175,7 +175,6 @@ compute_adjacency <- function(field,
   type <- match.arg(type)
   r <- field$plots$row
   c_idx <- field$plots$col
-  n <- field$n_plots
 
   dr <- abs(outer(r, r, "-"))
   dc <- abs(outer(c_idx, c_idx, "-"))

@@ -53,9 +53,7 @@ test_that("BIBD verifies incidence identity, analytical efficiency, and impossib
   # Infeasible BIBDs:
   # 1) Non-integer lambda / divisibility failure: v=6, k=4, b=10 -> 10*4=40 not div by 6
   expect_error(design_bibd(6, k = 4, b = 10), "not divisible")
-  # 2) Fisher's inequality: v=7, k=3, b=4? (Also fails divisibility; try v=6, k=3, b=4 -> 12/6=2=r, 2*2=4 not div by 5)
-  # Wait: v=8, k=4, b=6 -> r=3, lambda*(7)=3*3=9 no; v=9, k=6, b=6 -> r=4, lambda*8=4*5=20 no;
-  # Try explicit v=10, k=4, lambda=2 -> r = 2*9/3=6, b = 60/4=15 (ok). Try v=6, k=4, lambda=3 -> r=5, 6*5=30 not div by 4!
+  # 2) Divisibility failure: v=6, k=4, lambda=3 -> r=5, 6*5=30 not divisible by 4
   expect_error(design_bibd(6, k = 4, lambda = 3), "not divisible")
   # 3) Bruck-Ryser-Chowla rejections:
   # Even v=22, k=7, lambda=2 (b=22, r=7): 22*7=154, 2*21=7*6=42, k-lambda=5 not square!

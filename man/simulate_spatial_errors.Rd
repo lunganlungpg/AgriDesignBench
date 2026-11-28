@@ -3,7 +3,9 @@
 \alias{simulate_spatial_errors}
 \title{Simulate Spatially Correlated and Non-Normal Field Errors}
 \usage{
-simulate_spatial_errors(cov_spec, n_sim = 1L, distribution = c("gaussian", "student_t", "gamma_skewed", "contaminated"), dist_params = list(), seed = NULL)
+simulate_spatial_errors(cov_spec, n_sim = 1L,
+        distribution = c("gaussian", "student_t", "gamma_skewed", "contaminated"),
+        dist_params = list(), seed = NULL)
 }
 \arguments{
 \item{cov_spec}{An \code{agri_cov} object returned by \code{\link{build_covariance_matrix}}.}

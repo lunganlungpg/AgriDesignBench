@@ -3,7 +3,8 @@
 \alias{estimate_contrasts}
 \title{Estimate Treatment Contrasts, Standard Errors, Confidence Intervals, and Tests}
 \usage{
-estimate_contrasts(fit, contrasts = "pairwise", ref = 1L, alpha = 0.05, p_adjust = c("holm", "BH", "bonferroni", "none"))
+estimate_contrasts(fit, contrasts = "pairwise", ref = 1L, alpha = 0.05,
+        p_adjust = c("holm", "BH", "bonferroni", "none"))
 }
 \arguments{
 \item{fit}{An \code{agri_fit} object returned by \code{\link{fit_design_model}}.}

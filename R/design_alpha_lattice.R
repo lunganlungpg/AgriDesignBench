@@ -76,8 +76,10 @@ design_alpha_lattice <- function(treatments,
   N_tot <- r * v
   if (is.null(field)) {
     field <- create_field_grid(nrows = r * s, ncols = k)
-    rep_r <- s; rep_c <- k
-    br <- 1L; bc <- k
+    rep_r <- s
+    rep_c <- k
+    br <- 1L
+    bc <- k
   } else {
     if (!inherits(field, "agri_field") || !isTRUE(field$is_rectangular)) {
       stop("`field` must be a complete rectangular `agri_field`.", call. = FALSE)
@@ -94,7 +96,8 @@ design_alpha_lattice <- function(treatments,
     }
 
     if (!is.null(rep_rows) && !is.null(rep_cols)) {
-      rep_r <- as.integer(rep_rows); rep_c <- as.integer(rep_cols)
+      rep_r <- as.integer(rep_rows)
+      rep_c <- as.integer(rep_cols)
       if (rep_r * rep_c != v || field$nrows %% rep_r != 0L || field$ncols %% rep_c != 0L) {
         stop("(`rep_rows`, `rep_cols`) must multiply to v and tile `field`.", call. = FALSE)
       }
@@ -110,7 +113,8 @@ design_alpha_lattice <- function(treatments,
     chosen <- NULL
     for (rc in rep_cands) {
       if (!is.null(block_rows) && !is.null(block_cols)) {
-        br_t <- as.integer(block_rows); bc_t <- as.integer(block_cols)
+        br_t <- as.integer(block_rows)
+        bc_t <- as.integer(block_cols)
         if (br_t * bc_t == k && rc[1L] %% br_t == 0L && rc[2L] %% bc_t == 0L) {
           chosen <- c(rc[1L], rc[2L], br_t, bc_t)
           break
@@ -129,11 +133,15 @@ design_alpha_lattice <- function(treatments,
       }
     }
     if (is.null(chosen)) {
-      stop(sprintf("Cannot nest contiguous blocks of size k=%d inside contiguous replicates of size v=%d on %dx%d grid.",
-                   k, v, field$nrows, field$ncols), call. = FALSE)
+      stop(sprintf(
+        "Cannot nest contiguous blocks of size k=%d inside replicates of size v=%d on %dx%d grid.",
+        k, v, field$nrows, field$ncols
+      ), call. = FALSE)
     }
-    rep_r <- chosen[1L]; rep_c <- chosen[2L]
-    br <- chosen[3L]; bc <- chosen[4L]
+    rep_r <- chosen[1L]
+    rep_c <- chosen[2L]
+    br <- chosen[3L]
+    bc <- chosen[4L]
   }
 
   # Build blocks from generating array A (k x r) over Z_s
@@ -243,7 +251,6 @@ design_alpha_lattice <- function(treatments,
   blk_r_in_rep <- ((row_in_rep - 1L) %/% br) + 1L
   blk_c_in_rep <- ((col_in_rep - 1L) %/% bc) + 1L
   blk_in_rep <- (blk_r_in_rep - 1L) * n_blk_cols + blk_c_in_rep
-  global_blk_id <- (rep_id - 1L) * s + blk_in_rep
 
   trt_idx <- with_reproducible_seed(seed, {
     rep_perm <- sample.int(r)

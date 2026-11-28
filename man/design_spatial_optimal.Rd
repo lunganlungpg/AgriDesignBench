@@ -3,7 +3,12 @@
 \alias{design_spatial_optimal}
 \title{Generate a Spatially Optimized Treatment Allocation with Randomization Safeguards}
 \usage{
-design_spatial_optimal(field, treatments, reps = NULL, cor_model = c("ar1xar1", "exp", "gaus", "independent"), cor_params = list(rho_row = 0.6, rho_col = 0.6, nugget = 0.1), nuisance_terms = c("intercept", "row_col", "linear_trend"), safeguard_mode = c("epsilon_pool", "deterministic"), epsilon = 0.02, n_starts = 10L, max_iter = 1500L, precomputed_pool = NULL, seed = NULL)
+design_spatial_optimal(field, treatments, reps = NULL,
+        cor_model = c("ar1xar1", "exp", "gaus", "independent"),
+        cor_params = list(rho_row = 0.6, rho_col = 0.6, nugget = 0.1),
+        nuisance_terms = c("intercept", "row_col", "linear_trend"),
+        safeguard_mode = c("epsilon_pool", "deterministic"), epsilon = 0.02,
+        n_starts = 10L, max_iter = 1500L, precomputed_pool = NULL, seed = NULL)
 }
 \arguments{
 \item{field}{An \code{agri_field} object.}

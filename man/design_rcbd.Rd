@@ -3,7 +3,8 @@
 \alias{design_rcbd}
 \title{Generate a Randomized Complete Block Design (RCBD)}
 \usage{
-design_rcbd(field, treatments, block_rows = NULL, block_cols = NULL, orientation = c("row", "col", "compact"), seed = NULL)
+design_rcbd(field, treatments, block_rows = NULL, block_cols = NULL,
+        orientation = c("row", "col", "compact"), seed = NULL)
 }
 \arguments{
 \item{field}{An \code{agri_field} object (must be complete rectangular).}

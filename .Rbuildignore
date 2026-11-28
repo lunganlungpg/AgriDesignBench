@@ -3,6 +3,8 @@
 ^\.git
 ^\.github$
 ^\.lintr$
+^LICENSE\.md$
+^data-raw$
 ^scripts$
 ^results$
 ^figures$

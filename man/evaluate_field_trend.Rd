@@ -3,7 +3,9 @@
 \alias{evaluate_field_trend}
 \title{Evaluate Spatial Field Fertility Trends}
 \usage{
-evaluate_field_trend(field, trend_type = c("homogeneous", "linear", "quadratic", "sinusoidal", "hotspot", "step"), params = list(), center = TRUE)
+evaluate_field_trend(field,
+        trend_type = c("homogeneous", "linear", "quadratic", "sinusoidal", 
+        "hotspot", "step"),params = list(), center = TRUE)
 }
 \arguments{
 \item{field}{An \code{agri_field} object.}

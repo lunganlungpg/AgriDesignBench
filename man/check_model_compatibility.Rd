@@ -3,7 +3,8 @@
 \alias{check_model_compatibility}
 \title{Check Design and Analysis-Model Compatibility}
 \usage{
-check_model_compatibility(design_type, model_type = "auto", allow_misspecified = FALSE)
+check_model_compatibility(design_type, model_type = "auto",
+        allow_misspecified = FALSE)
 }
 \arguments{
 \item{design_type}{Design type character string (e.g. \code{"crd"}, \code{"rcbd"}, \code{"latin_square"}, \code{"replicated_latin_square"}, \code{"row_column"}, \code{"bibd"}, \code{"alpha_lattice"}, \code{"spatial_optimal"}).}

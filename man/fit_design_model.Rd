@@ -4,7 +4,9 @@
 \alias{print.agri_fit}
 \title{Fit a Statistical Analysis Model to Trial Data}
 \usage{
-fit_design_model(trial_data, model_type = "auto", design = NULL, spatial_nuisance = c("none", "linear_trend", "design_strata"), allow_misspecified = FALSE, backend = c("auto", "native", "lme4", "SpATS"))
+fit_design_model(trial_data, model_type = "auto", design = NULL,
+        spatial_nuisance = c("none", "linear_trend", "design_strata"),
+        allow_misspecified = FALSE, backend = c("auto", "native", "lme4", "SpATS"))
 
 \method{print}{agri_fit}(x, ...)
 }

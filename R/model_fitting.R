@@ -164,59 +164,80 @@ check_model_compatibility <- function(design_type,
   status <- "invalid"
   reason <- "Strata required by model do not exist in design."
 
+  sp_models <- c("gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")
   if (design_type == "crd") {
     if (model_type == "lm_crd") {
-      status <- "primary"; reason <- "Exact randomization model for CRD."
-    } else if (model_type %in% c("gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")) {
-      status <- "valid"; reason <- "Model-based spatial adjustment on CRD."
+      status <- "primary"
+      reason <- "Exact randomization model for CRD."
+    } else if (model_type %in% sp_models) {
+      status <- "valid"
+      reason <- "Model-based spatial adjustment on CRD."
     }
   } else if (design_type == "rcbd") {
     if (model_type == "lm_rcbd") {
-      status <- "primary"; reason <- "Exact randomization fixed-block model for RCBD."
-    } else if (model_type %in% c("lmm_block", "gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")) {
-      status <- "valid"; reason <- "Valid mixed or spatial model for RCBD."
+      status <- "primary"
+      reason <- "Exact randomization fixed-block model for RCBD."
+    } else if (model_type %in% c("lmm_block", sp_models)) {
+      status <- "valid"
+      reason <- "Valid mixed or spatial model for RCBD."
     } else if (model_type == "lm_crd") {
-      status <- "misspecified"; reason <- "Ignores RCBD blocking stratum."
+      status <- "misspecified"
+      reason <- "Ignores RCBD blocking stratum."
     }
   } else if (design_type %in% c("latin_square", "replicated_latin_square")) {
     if (model_type == "lm_lsd") {
-      status <- "primary"; reason <- "Exact row-column stratum model for Latin square."
-    } else if (model_type %in% c("lmm_rowcol", "gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")) {
-      status <- "valid"; reason <- "Valid crossed random or spatial model."
+      status <- "primary"
+      reason <- "Exact row-column stratum model for Latin square."
+    } else if (model_type %in% c("lmm_rowcol", sp_models)) {
+      status <- "valid"
+      reason <- "Valid crossed random or spatial model."
     } else if (model_type == "lm_rowcol" && design_type == "latin_square") {
-      status <- "primary"; reason <- "Equivalent to lm_lsd for single square."
+      status <- "primary"
+      reason <- "Equivalent to lm_lsd for single square."
     } else if (model_type %in% c("lm_crd", "lm_rowcol")) {
-      status <- "misspecified"; reason <- "Omits Latin square blocking strata."
+      status <- "misspecified"
+      reason <- "Omits Latin square blocking strata."
     }
   } else if (design_type == "row_column") {
     if (model_type %in% c("lm_rowcol", "lmm_rowcol")) {
-      status <- "primary"; reason <- "Exact row-column design model."
-    } else if (model_type %in% c("gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")) {
-      status <- "valid"; reason <- "Valid spatial adjustment on row-column design."
+      status <- "primary"
+      reason <- "Exact row-column design model."
+    } else if (model_type %in% sp_models) {
+      status <- "valid"
+      reason <- "Valid spatial adjustment on row-column design."
     } else if (model_type == "lm_crd") {
-      status <- "misspecified"; reason <- "Ignores row and column strata."
+      status <- "misspecified"
+      reason <- "Ignores row and column strata."
     }
   } else if (design_type == "bibd") {
     if (model_type == "lmm_block") {
-      status <- "primary"; reason <- "Inter-block information recovery mixed model for BIBD."
-    } else if (model_type %in% c("lm_rcbd", "gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")) {
-      status <- "valid"; reason <- "Intrablock fixed-effect or spatial adjustment for BIBD."
+      status <- "primary"
+      reason <- "Inter-block information recovery mixed model for BIBD."
+    } else if (model_type %in% c("lm_rcbd", sp_models)) {
+      status <- "valid"
+      reason <- "Intrablock fixed-effect or spatial adjustment for BIBD."
     } else if (model_type == "lm_crd") {
-      status <- "misspecified"; reason <- "Ignores incomplete blocks in BIBD."
+      status <- "misspecified"
+      reason <- "Ignores incomplete blocks in BIBD."
     }
   } else if (design_type == "alpha_lattice") {
     if (model_type == "lmm_block") {
-      status <- "primary"; reason <- "Standard Patterson-Williams mixed model (rep fixed, block:rep random)."
-    } else if (model_type %in% c("lm_alpha_intra", "gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")) {
-      status <- "valid"; reason <- "Fixed intrablock or spatial model for alpha-lattice."
+      status <- "primary"
+      reason <- "Standard Patterson-Williams mixed model (rep fixed, block:rep random)."
+    } else if (model_type %in% c("lm_alpha_intra", sp_models)) {
+      status <- "valid"
+      reason <- "Fixed intrablock or spatial model for alpha-lattice."
     } else if (model_type %in% c("lm_crd", "lm_rcbd")) {
-      status <- "misspecified"; reason <- "Drops replicate/incomplete-block lattice hierarchy."
+      status <- "misspecified"
+      reason <- "Drops replicate/incomplete-block lattice hierarchy."
     }
   } else if (design_type == "spatial_optimal") {
-    if (model_type %in% c("gls_ar1xar1", "gls_exp", "gls_gaus", "gls_ar1_row", "spline_2d")) {
-      status <- "primary"; reason <- "Model-consistent spatial analysis for spatial optimal design."
+    if (model_type %in% sp_models) {
+      status <- "primary"
+      reason <- "Model-consistent spatial analysis for spatial optimal design."
     } else if (model_type == "lm_crd") {
-      status <- "valid"; reason <- "Unadjusted OLS comparator (valid only under spatial independence)."
+      status <- "valid"
+      reason <- "Unadjusted OLS comparator (valid only under spatial independence)."
     }
   }
 
@@ -226,7 +247,10 @@ check_model_compatibility <- function(design_type,
   }
   if (status == "misspecified" && !isTRUE(allow_misspecified)) {
     stop(sprintf(
-      "Model '%s' is misspecified for design '%s' (%s). Pass `allow_misspecified = TRUE` explicitly for misspecification benchmarking.",
+      paste(
+        "Model '%s' is misspecified for design '%s' (%s).",
+        "Pass `allow_misspecified = TRUE` explicitly for misspecification benchmarking."
+      ),
       model_type, design_type, reason
     ), call. = FALSE)
   }
@@ -332,8 +356,10 @@ compute_kr_covariance <- function(X, Sigma_fun, vartheta, Phi, P_sig, use_second
   eps_base <- 1e-5
   for (i in seq_len(m)) {
     h <- eps_base * max(1, abs(vartheta[i]))
-    vp <- vartheta; vp[i] <- vp[i] + h
-    vm <- vartheta; vm[i] <- vm[i] - h
+    vp <- vartheta
+    vp[i] <- vp[i] + h
+    vm <- vartheta
+    vm[i] <- vm[i] - h
     dS <- (Sigma_fun(vp) - Sigma_fun(vm)) / (2 * h)
     dSigma[[i]] <- 0.5 * (dS + t(dS))
   }
@@ -370,10 +396,18 @@ compute_kr_covariance <- function(X, Sigma_fun, vartheta, Phi, P_sig, use_second
       hi <- eps_base * max(1, abs(vartheta[i]))
       for (j in i:m) {
         hj <- eps_base * max(1, abs(vartheta[j]))
-        vpp <- vartheta; vpp[i] <- vpp[i] + hi; vpp[j] <- vpp[j] + hj
-        vpm <- vartheta; vpm[i] <- vpm[i] + hi; vpm[j] <- vpm[j] - hj
-        vmp <- vartheta; vmp[i] <- vmp[i] - hi; vmp[j] <- vmp[j] + hj
-        vmm <- vartheta; vmm[i] <- vmm[i] - hi; vmm[j] <- vmm[j] - hj
+        vpp <- vartheta
+        vpp[i] <- vpp[i] + hi
+        vpp[j] <- vpp[j] + hj
+        vpm <- vartheta
+        vpm[i] <- vpm[i] + hi
+        vpm[j] <- vpm[j] - hj
+        vmp <- vartheta
+        vmp[i] <- vmp[i] - hi
+        vmp[j] <- vmp[j] + hj
+        vmm <- vartheta
+        vmm[i] <- vmm[i] - hi
+        vmm[j] <- vmm[j] - hj
         d2S <- (Sigma_fun(vpp) - Sigma_fun(vpm) - Sigma_fun(vmp) + Sigma_fun(vmm)) / (4 * hi * hj)
         R_ij <- crossprod(L_x, d2S %*% L_x)
         R_cache[[(i - 1L) * m + j]] <- R_ij
@@ -511,8 +545,9 @@ fit_profile_reml <- function(y, X, V_builder, theta_init, lower, upper,
   resid_raw <- as.numeric(y - X %*% fit_fin$beta)
   resid_norm <- as.numeric(backsolve(fit_fin$L, resid_raw, transpose = TRUE)) / sqrt(fit_fin$sigma2)
 
+  fit_ok <- best_opt$convergence == 0L || (best_opt$value < 1e11 && best_opt$convergence == 1L)
   list(
-    status = if (best_opt$convergence == 0L || (best_opt$value < 1e11 && best_opt$convergence == 1L)) "converged_valid" else "non_converged",
+    status = if (fit_ok) "converged_valid" else "non_converged",
     beta = fit_fin$beta,
     sigma2 = fit_fin$sigma2,
     theta = best_opt$par,
@@ -828,14 +863,16 @@ fit_design_model <- function(trial_data,
   # --- Branch 3: Crossed Random-Effects Mixed Model (lmm_rowcol) ---
   if (m_type == "lmm_rowcol") {
     if (design_type == "replicated_latin_square") {
-      r_fac <- droplevels(interaction(df_obs$square, df_obs$row_in_square, drop = TRUE))
-      c_fac <- droplevels(interaction(df_obs$square, df_obs$col_in_square, drop = TRUE))
+      Z_r <- stats::model.matrix(
+        ~ 0 + droplevels(interaction(df_obs$square, df_obs$row_in_square, drop = TRUE))
+      )
+      Z_c <- stats::model.matrix(
+        ~ 0 + droplevels(interaction(df_obs$square, df_obs$col_in_square, drop = TRUE))
+      )
     } else {
-      r_fac <- droplevels(df_obs$row_factor)
-      c_fac <- droplevels(df_obs$col_factor)
+      Z_r <- stats::model.matrix(~ 0 + droplevels(df_obs$row_factor))
+      Z_c <- stats::model.matrix(~ 0 + droplevels(df_obs$col_factor))
     }
-    Z_r <- stats::model.matrix(~ 0 + r_fac)
-    Z_c <- stats::model.matrix(~ 0 + c_fac)
     ZrZt <- tcrossprod(Z_r)
     ZcZt <- tcrossprod(Z_c)
     I_n <- diag(n_obs)
@@ -982,7 +1019,6 @@ fit_design_model <- function(trial_data,
       th0 <- c(atanh(0.4), stats::qlogis(0.2))
       lo <- c(atanh(-0.95), stats::qlogis(1e-4))
       hi <- c(atanh(0.95), stats::qlogis(0.9999))
-      par_names <- c("rho_col", "nugget")
       par_xform <- function(th) c(rho_col = tanh(th[1L]), nugget = stats::plogis(th[2L]))
     } else {
       dmat <- sqrt(outer(df_obs$x, df_obs$x, "-")^2 + outer(df_obs$y, df_obs$y, "-")^2)

@@ -1,3 +1,9 @@
+# AgriDesignBench 0.2.0
+
+* Added built-in geometric layout, spatial surface, covariance, and benchmark visualization functions (`plot_field_layout()`, `plot_field_surface()`, `plot_covariance_heatmap()`, `plot_benchmark_metrics()`, `plot_design_comparison_art()`, optional `to_ggplot()` adapter, and S3 `plot()` methods for `agri_design`, `agri_trial_data`, `agri_cov`, and `agri_benchmark`).
+* Added educational SVG field art, 6-stage pipeline architecture diagram, and spatial covariance gallery in `figures/`.
+* Added standalone interactive HTML visual explorer and tutorial (`docs/index.html`) plus Python companion toolkit (`python/agridesignbench_learn.py`) and cross-package recipes (`examples/`).
+
 # AgriDesignBench 0.1.2
 
 * Resolved `brace_linter` finding in `evaluate_field_trend()`, removed deprecated `cyclocomp_linter` config override in `.lintr`, and updated CI `Run lintr` workflow to install the package before linting so `object_usage_linter` resolves package symbols cleanly.

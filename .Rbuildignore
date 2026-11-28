@@ -5,6 +5,8 @@
 ^\.lintr$
 ^LICENSE\.md$
 ^data-raw$
+^python$
+^examples$
 ^scripts$
 ^results$
 ^figures$

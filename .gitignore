@@ -6,6 +6,7 @@
 *.Rcheck/
 *.tar.gz
 _site/
+Rplots.pdf
 
 # Large simulation binary caches (CSV summaries and SVG figures remain tracked)
 results/*.rds

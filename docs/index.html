@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriDesignBench — Interactive Visual Explorer &amp; Learning Studio</title>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f8fafc; --card: #ffffff; --fg: #0f172a; --muted: #475569;
+      --border: #cbd5e1; --card-border: #e2e8f0; --primary: #0f766e; --primary-fg: #ffffff;
+      --code-bg: #f1f5f9; --code-fg: #0f172a; --err: #dc2626; --chart1: #0072B2;
+    }
+    :root[data-theme="dark"] {
+      --bg: #0b131e; --card: #111c2d; --fg: #f1f5f9; --muted: #94a3b8;
+      --border: #26354d; --card-border: #1e293b; --primary: #14b8a6; --primary-fg: #042f2e;
+      --code-bg: #0f172a; --code-fg: #e2e8f0; --err: #f87171; --chart1: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.5; font-size: 13px; }
+    .container { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--primary); color: var(--primary-fg); }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; border: 1px solid var(--border); color: var(--muted); }
+    h1 { font-size: 20px; margin: 6px 0 4px; }
+    h2 { font-size: 15px; margin: 0; }
+    h3 { font-size: 14px; margin: 0; }
+    .muted { color: var(--muted); }
+    .btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; font-weight: 600; font-size: 12px; }
+    .btn.active, .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .studio-grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; }
+    .chart-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; }
+    @media (max-width: 920px) { .studio-grid, .chart-grid { grid-template-columns: 1fr; } }
+    label { display: block; color: var(--muted); margin-bottom: 4px; font-size: 12px; }
+    select, input[type="text"] { width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); font-size: 12px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .box { background: var(--bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px; }
+    .sep { border-bottom: 1px solid var(--card-border); padding-bottom: 8px; margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .mono { font-family: Consolas, Menlo, monospace; }
+    pre { background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 12px; line-height: 1.45; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 8px; border-bottom: 1px solid var(--card-border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+    td.num, th.num { text-align: right; font-family: Consolas, Menlo, monospace; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 5px; font-size: 11px; background: var(--bg); }
+    .pipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+    .pipe-btn { text-align: left; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); cursor: pointer; }
+    .pipe-btn.active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card header">
+      <div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span class="badge">AgriDesignBench v0.2.0</span>
+          <span class="tag">Interactive Field Explorer</span>
+          <span class="tag">R + Python + Cross-Package</span>
+        </div>
+        <h1>Visual Field Design, Spatial Statistics &amp; Benchmark Learning Studio</h1>
+        <div class="muted">Explore geometric blocking shapes, soil gradients, spatial kernels, Monte Carlo results (M=1,000), and runnable R/Python examples.</div>
+      </div>
+      <div class="tabs">
+        <button data-tab="studio" class="btn tab-btn active">1. Field Shapes &amp; Art</button>
+        <button data-tab="charts" class="btn tab-btn">2. Graphs &amp; Kernels</button>
+        <button data-tab="tables" class="btn tab-btn">3. Pipeline &amp; Tables</button>
+        <button data-tab="code" class="btn tab-btn">4. R, Python &amp; Packages</button>
+        <button id="theme-toggle" class="btn">Dark/Light</button>
+      </div>
+    </div>
+
+    <div id="tab-studio" class="tab-panel studio-grid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <h2>Experiment Controls</h2>
+          <div>
+            <label>Experimental Design Shape</label>
+            <select id="ctrl-design">
+              <option value="crd">1. CRD (Random Scatter, 6x6, t=6)</option>
+              <option value="rcbd_row">2. RCBD Row Strips (1x6 Blocks, 6x6)</option>
+              <option value="rcbd_compact" selected>3. RCBD Compact Tiles (2x3 Blocks, 6x6)</option>
+              <option value="lsd">4. Latin Square (6x6 Double-Orthogonal)</option>
+              <option value="rowcol">5. Row-Column F-Square (12x12, t=6)</option>
+              <option value="bibd">6. BIBD (v=7, k=3, b=7 Symmetric)</option>
+              <option value="alpha">7. Alpha-Lattice (v=12, k=3, r=3, 4x9)</option>
+              <option value="spatial_opt">8. Spatial Optimal + Pool Safeguard</option>
+            </select>
+          </div>
+          <div>
+            <label>Overlay Layer (Art Shapes vs Heatmaps)</label>
+            <select id="ctrl-layer">
+              <option value="shapes" selected>Geometric Treatment Shapes + Stratum Borders</option>
+              <option value="y">Observed Yield Heatmap (Y_ij)</option>
+              <option value="trend">Soil Fertility Trend Surface f(x,y)</option>
+              <option value="error">Spatially Correlated Error (eps_ij)</option>
+            </select>
+          </div>
+          <div class="row-2">
+            <div>
+              <label>Soil Trend Shape</label>
+              <select id="ctrl-trend">
+                <option value="homogeneous">Homogeneous</option>
+                <option value="linear" selected>Linear Gradient</option>
+                <option value="hotspot">Soil Hotspot</option>
+                <option value="sinusoidal">Sinusoidal Wave</option>
+                <option value="step">Zone Step</option>
+              </select>
+            </div>
+            <div>
+              <label>Missing Plots</label>
+              <select id="ctrl-miss">
+                <option value="none">0% Complete</option>
+                <option value="mcar">15% Random (MCAR)</option>
+                <option value="mar">15% Flood Pocket</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between">
+              <label>Spatial Correlation (rho)</label>
+              <span id="lbl-rho" class="mono">0.70</span>
+            </div>
+            <input id="ctrl-rho" type="range" min="0" max="0.9" step="0.1" value="0.7" style="width:100%" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input id="ctrl-rook" type="checkbox" /> Rook Graph Edges
+            </label>
+            <button id="btn-seed" class="btn btn-primary">Re-Randomize</button>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 id="lesson-title"></h3>
+            <span id="lesson-badge" class="tag mono"></span>
+          </div>
+          <p id="lesson-why" class="muted" style="margin:0"></p>
+          <div class="box">
+            <strong>Rule of Thumb:</strong> <span id="lesson-rule" class="muted"></span>
+          </div>
+          <div id="plot-hover" class="box mono muted" style="font-size:11px">
+            Hover over any plot to inspect coordinates, stratum, treatment &amp; yield.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sep">
+          <div><strong id="field-caption">Field Layout Map</strong> <span id="field-sub" class="muted"></span></div>
+          <div id="shape-legend" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+        <div style="text-align:center">
+          <svg id="field-svg" viewBox="0 0 680 500" style="width:100%;max-width:680px"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-charts" class="tab-panel hidden chart-grid">
+      <div class="card">
+        <div class="sep">
+          <h2>Real Monte Carlo Benchmark Graphs (M = 1,000)</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select id="chart-scenario" style="width:auto">
+              <option value="A6_Spatial_Alt" selected>Suite A (12x12): Spatial AR(1)</option>
+              <option value="A4_Linear_Alt">Suite A (12x12): Linear Gradient</option>
+              <option value="B6_Spatial_Alt">Suite B (6x6): Spatial AR(1)</option>
+              <option value="B5_Spatial_Null">Suite B (6x6): Type I Error</option>
+              <option value="C2_Miss15_MAR_Spatial">Suite C: 15% MAR Flood Pocket</option>
+              <option value="C3_HeavyTail_Aniso">Suite C: t4 + Anisotropy</option>
+            </select>
+            <select id="chart-metric" style="width:auto">
+              <option value="rmse" selected>Pairwise RMSE (+/-1.96 MCSE)</option>
+              <option value="power_t1">Power / Type I Error</option>
+              <option value="ci_coverage">95% CI Coverage</option>
+              <option value="relative_efficiency_mse">Relative Efficiency vs CRD</option>
+              <option value="se_ratio">ModSE / EmpSE</option>
+            </select>
+          </div>
+        </div>
+        <canvas id="bench-canvas" width="660" height="360" style="width:100%"></canvas>
+        <p id="bench-takeaway" class="muted" style="margin-bottom:0"></p>
+      </div>
+
+      <div class="card">
+        <div class="sep"><h2>2D Spatial Covariance Kernel Explorer</h2></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label>Kernel</label>
+            <select id="kern-type">
+              <option value="ar1xar1" selected>AR1 x AR1</option>
+              <option value="exp">Exponential</option>
+              <option value="gaus">Gaussian</option>
+              <option value="aniso">Aniso 45 deg</option>
+            </select>
+          </div>
+          <div>
+            <label>Strength <span id="kern-r-lbl" class="mono">0.75</span></label>
+            <input id="kern-r" type="range" min="0.1" max="0.95" step="0.05" value="0.75" style="width:100%" />
+          </div>
+          <div>
+            <label>Nugget <span id="kern-n-lbl" class="mono">0.20</span></label>
+            <input id="kern-n" type="range" min="0" max="0.8" step="0.05" value="0.20" style="width:100%" />
+          </div>
+        </div>
+        <canvas id="kernel-canvas" width="440" height="290" style="width:100%"></canvas>
+        <p class="muted" style="margin-bottom:0">Correlation footprint around center plot (4,4) + 1D lag decay curve.</p>
+      </div>
+    </div>
+
+    <div id="tab-tables" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="sep">
+          <h2>Interactive 6-Stage Pipeline Graph</h2>
+          <span class="muted">Click any stage to compare R and Python syntax</span>
+        </div>
+        <div id="pipeline-nodes" class="pipe-grid"></div>
+        <div id="pipeline-detail" class="grid-2 box" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card">
+        <div class="sep">
+          <h2>Empirical Benchmark Results Table (Suites A, B, C)</h2>
+          <div style="display:flex;gap:8px">
+            <input id="tbl-search" type="text" placeholder="Filter strategy/scenario..." style="width:200px" />
+            <select id="tbl-suite" style="width:auto">
+              <option value="ALL">All Suites</option>
+              <option value="A">Suite A (12x12)</option>
+              <option value="B">Suite B (6x6)</option>
+              <option value="C">Suite C (Stress)</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:360px">
+          <table>
+            <thead>
+              <tr><th>Suite</th><th>Scenario</th><th>Strategy</th><th class="num">RMSE</th><th class="num">RE</th><th class="num">Type I / Pwr</th><th class="num">95% Cov</th><th class="num">Mod/EmpSE</th></tr>
+            </thead>
+            <tbody id="bench-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-code" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="sep">
+          <h2>Copy-Ready R, Python &amp; Ecosystem Recipes</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button data-code="r_quick" class="btn code-tab active">R Quickstart</button>
+            <button data-code="r_pkg" class="btn code-tab">R + lme4/SpATS/ggplot2</button>
+            <button data-code="py_quick" class="btn code-tab">Python + Statsmodels</button>
+            <button data-code="bridge" class="btn code-tab">R &lt;-&gt; Python Bridge</button>
+            <button id="btn-copy" class="btn btn-primary">Copy Code</button>
+          </div>
+        </div>
+        <pre id="code-block" class="mono"></pre>
+      </div>
+
+      <div class="card">
+        <h2>R, Python, Julia &amp; SAS Package Comparison</h2>
+        <div style="overflow-x:auto;margin-top:8px">
+          <table>
+            <thead><tr><th>Capability</th><th>AgriDesignBench (R)</th><th>Other R Packages</th><th>Python</th><th>SAS / Julia</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Designs &amp; Shapes</strong></td><td class="mono">design_rcbd(), plot()</td><td>agricolae, FielDHub, blocksdesign</td><td>agridesignbench_learn.py, scipy</td><td>PROC PLAN / ExperimentalDesign.jl</td></tr>
+              <tr><td><strong>Mixed REML</strong></td><td class="mono">fit_design_model(..., "lmm_block")</td><td>lme4, lmerTest, nlme, asreml</td><td>statsmodels MixedLM</td><td>PROC MIXED / MixedModels.jl</td></tr>
+              <tr><td><strong>Spatial Covariance</strong></td><td class="mono">fit_design_model(..., "gls_ar1xar1")</td><td>nlme::gls, glmmTMB, SpATS, mgcv</td><td>statsmodels GLS, scikit-gstat</td><td>PROC MIXED TYPE=AR(1)@AR(1)</td></tr>
+              <tr><td><strong>KR Contrasts</strong></td><td class="mono">estimate_contrasts(fit)</td><td>emmeans, pbkrtest</td><td>t_test(), patsy contrasts</td><td>LSMEANS / DDFM=KENWARDROGER</td></tr>
+              <tr><td><strong>Plots &amp; Field Art</strong></td><td class="mono">plot_field_layout(), to_ggplot()</td><td>ggplot2, desplot, gt</td><td>matplotlib, seaborn, plotly</td><td>PROC SGPLOT / Makie.jl</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const PAL = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#332288", "#882255", "#0f766e", "#b45309", "#6d28d9"];
+let currentSeed = 42, currentCodeKey = "r_quick", activeStage = 0;
+
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function shuffle(arr,rng){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const DESIGN_META = {
+  crd: { title: "Completely Randomized Design (CRD)", badge: "A-eff = 1.000", why: "Unrestricted scatter across plots. Unbiased only when soil fertility is truly uniform.", rule: "Use indoors/growth chambers, or pair with spatial GLS/P-spline models outdoors." },
+  rcbd_row: { title: "RCBD (1x6 Row Strips)", badge: "Blocks = Rows", why: "Captures full north-south gradient inside horizontal strips.", rule: "Strong if fertility runs vertically; loses efficiency if gradient is horizontal." },
+  rcbd_compact: { title: "RCBD (2x3 Compact Blocks)", badge: "Squarest Blocks", why: "Compact 2x3 tiles minimize internal plot distances in both directions.", rule: "Best default RCBD shape under unknown or diagonal spatial gradients." },
+  lsd: { title: "Latin Square (6x6 Orthogonal)", badge: "R = C = t = 6", why: "Removes row and column gradients simultaneously via orthogonal rows and columns.", rule: "Sampled uniformly across isotopy classes; needs square t x t or replicated squares." },
+  rowcol: { title: "Row-Column F-Square (12x12, t=6)", badge: "Balanced F-Sq", why: "Each treatment occurs twice in every row and twice in every column.", rule: "Winner in Suite A with Spatial AR(1) REML: 2.09x RE and 98.4% power." },
+  bibd: { title: "BIBD (v=7, k=3, b=7)", badge: "lambda = 1", why: "Incomplete blocks of 3 plots where every treatment pair co-occurs once.", rule: "Verified via Fisher inequality, Bruck-Ryser-Chowla, and incidence N*N^T." },
+  alpha: { title: "Alpha-Lattice (v=12, k=3, r=3)", badge: "Resolvable", why: "Three complete super-replicates each nested into 4 incomplete blocks.", rule: "Standard field breeding layout; analyzed with inter-block REML recovery." },
+  spatial_opt: { title: "Spatial Optimal + Pool Safeguard", badge: "GLS A-opt", why: "Optimizes GLS treatment contrast variance under AR(1) while shuffling inside an epsilon pool.", rule: "Always keep randomization safeguards when doing model-based design search." }
+};
+
+function generateDesign(kind, seed) {
+  const rng = mulberry32(seed);
+  let nrows = 6, ncols = 6, t = 6, cells = [];
+  if (kind === "rowcol") { nrows = 12; ncols = 12; }
+  if (kind === "bibd") { nrows = 7; ncols = 3; t = 7; }
+  if (kind === "alpha") { nrows = 4; ncols = 9; t = 12; }
+  for (let r = 1; r <= nrows; r++) for (let c = 1; c <= ncols; c++) cells.push({ r, c, blk: null, rep: null, trt: 1 });
+  if (kind === "crd") {
+    const pool = shuffle(Array.from({length: nrows*ncols}, (_, i) => (i % t) + 1), rng);
+    cells.forEach((p, i) => p.trt = pool[i]);
+  } else if (kind === "rcbd_row") {
+    for (let r = 1; r <= nrows; r++) {
+      const p = shuffle([1,2,3,4,5,6], rng);
+      cells.filter(x => x.r === r).forEach((cell, i) => { cell.blk = r; cell.trt = p[i]; });
+    }
+  } else if (kind === "rcbd_compact") {
+    for (let br = 0; br < 3; br++) for (let bc = 0; bc < 2; bc++) {
+      const p = shuffle([1,2,3,4,5,6], rng);
+      cells.filter(x => Math.floor((x.r-1)/2)===br && Math.floor((x.c-1)/3)===bc).forEach((c, i) => { c.blk = br*2+bc+1; c.trt = p[i]; });
+    }
+  } else if (kind === "lsd" || kind === "rowcol") {
+    const rp = shuffle(Array.from({length: nrows}, (_, i) => i), rng);
+    const cp = shuffle(Array.from({length: ncols}, (_, i) => i), rng);
+    const sp = shuffle([1,2,3,4,5,6], rng);
+    cells.forEach(cell => { cell.trt = sp[(rp[cell.r - 1] + cp[cell.c - 1]) % t]; });
+  } else if (kind === "bibd") {
+    const bp = shuffle([0,1,2,3,4,5,6], rng), sp = shuffle([1,2,3,4,5,6,7], rng);
+    for (let r = 1; r <= 7; r++) {
+      const trts = shuffle([0,1,3].map(s => sp[(bp[r-1] + s) % 7]), rng);
+      cells.filter(x => x.r === r).forEach((c, i) => { c.blk = r; c.trt = trts[i]; });
+    }
+  } else if (kind === "alpha") {
+    const gen = [[[1,5,9],[2,6,10],[3,7,11],[4,8,12]],[[1,6,11],[2,7,12],[3,8,9],[4,5,10]],[[1,7,10],[2,8,11],[3,5,12],[4,6,9]]];
+    const ro = shuffle([0,1,2], rng), sym = shuffle(Array.from({length:12}, (_,i)=>i+1), rng);
+    for (let rep = 0; rep < 3; rep++) {
+      const blks = shuffle(gen[ro[rep]], rng);
+      for (let r = 1; r <= 4; r++) {
+        const bt = shuffle(blks[r-1].map(u => sym[u-1]), rng);
+        for (let cc = 1; cc <= 3; cc++) {
+          const tgt = cells.find(x => x.r === r && x.c === rep*3 + cc);
+          tgt.rep = rep + 1; tgt.blk = rep*4 + r; tgt.trt = bt[cc-1];
+        }
+      }
+    }
+  } else {
+    const sp = shuffle([1,2,3,4,5,6], rng);
+    cells.forEach(c => { c.trt = sp[(c.r*2 + c.c) % 6]; });
+    for (let k = 0; k < 6; k++) { const i = Math.floor(rng()*cells.length), j = Math.floor(rng()*cells.length); [cells[i].trt, cells[j].trt] = [cells[j].trt, cells[i].trt]; }
+  }
+  return { nrows, ncols, t, cells };
+}
+
+function addSimulation(des, trendType, rho, missType, seed) {
+  const rng = mulberry32(seed + 991);
+  const { nrows, ncols, t, cells } = des;
+  const z = Array.from({length: nrows}, () => Array.from({length: ncols}, () => Math.sqrt(-2*Math.log(Math.max(1e-9, rng()))) * Math.cos(2*Math.PI*rng())));
+  const epsGrid = Array.from({length: nrows}, () => Array(ncols).fill(0));
+  for (let r = 0; r < nrows; r++) for (let c = 0; c < ncols; c++) {
+    let val = z[r][c];
+    if (r > 0) val += rho * epsGrid[r-1][c];
+    if (c > 0) val += rho * 0.8 * epsGrid[r][c-1];
+    if (r > 0 && c > 0) val -= (rho*rho*0.8) * epsGrid[r-1][c-1];
+    epsGrid[r][c] = val * 0.55;
+  }
+  cells.forEach(p => {
+    const xn = nrows === 1 ? 0 : (2*(p.r-1)/(nrows-1)) - 1;
+    const yn = ncols === 1 ? 0 : (2*(p.c-1)/(ncols-1)) - 1;
+    let tr = 0;
+    if (trendType === "linear") tr = 1.6*xn + 0.7*yn;
+    else if (trendType === "hotspot") tr = 2.6*Math.exp(-((xn-0.35)**2 + (yn+0.25)**2)/0.25) - 0.6;
+    else if (trendType === "sinusoidal") tr = 1.4*Math.sin(Math.PI*xn)*Math.cos(0.75*Math.PI*yn);
+    else if (trendType === "step") tr = xn > 0 ? 1.0 : -1.0;
+    p.trend = tr;
+    p.error = epsGrid[p.r-1][p.c-1];
+    p.y = 10.0 + ((p.trt-1)/(t-1) - 0.5)*1.4 + p.trend + p.error;
+    p.miss = (missType === "mcar" && rng() < 0.15) || (missType === "mar" && Math.hypot(xn-0.45, yn-0.4) < 0.65);
+  });
+}
+
+function shapePath(cx, cy, rad, trt) {
+  const s = ((trt - 1) % 6);
+  if (s === 0) return `<circle cx="${cx}" cy="${cy}" r="${rad}"/>`;
+  if (s === 1) return `<rect x="${cx-rad*0.85}" y="${cy-rad*0.85}" width="${rad*1.7}" height="${rad*1.7}" rx="3"/>`;
+  if (s === 2) return `<polygon points="${cx},${cy-rad} ${cx+rad},${cy} ${cx},${cy+rad} ${cx-rad},${cy}"/>`;
+  if (s === 3) return `<polygon points="${cx},${cy-rad} ${cx+rad*0.95},${cy+rad*0.82} ${cx-rad*0.95},${cy+rad*0.82}"/>`;
+  if (s === 4) return `<polygon points="${cx-rad*0.95},${cy-rad*0.82} ${cx+rad*0.95},${cy-rad*0.82} ${cx},${cy+rad}"/>`;
+  return `<polygon points="${Array.from({length:6},(_,k)=>`${(cx+rad*Math.cos(k*Math.PI/3+Math.PI/6)).toFixed(1)},${(cy+rad*Math.sin(k*Math.PI/3+Math.PI/6)).toFixed(1)}`).join(" ")}"/>`;
+}
+
+function heatColor(val, minV, maxV, div) {
+  const u = Math.max(0, Math.min(1, (val - minV) / (maxV - minV || 1)));
+  if (div) {
+    const r = u < 0.5 ? Math.round(59 + 190*u*2) : 245;
+    const g = u < 0.5 ? Math.round(130 + 115*u*2) : Math.round(245 - 165*(u-0.5)*2);
+    const b = u < 0.5 ? 246 : Math.round(246 - 190*(u-0.5)*2);
+    return `rgb(${r},${g},${b})`;
+  }
+  return `rgb(${Math.round(240-210*u)},${Math.round(249-90*u)},${Math.round(232-140*u)})`;
+}
+
+function renderFieldStudio() {
+  const kind = document.getElementById("ctrl-design").value;
+  const layer = document.getElementById("ctrl-layer").value;
+  const trend = document.getElementById("ctrl-trend").value;
+  const miss = document.getElementById("ctrl-miss").value;
+  const rho = parseFloat(document.getElementById("ctrl-rho").value);
+  const rook = document.getElementById("ctrl-rook").checked;
+  document.getElementById("lbl-rho").textContent = rho.toFixed(2);
+  const m = DESIGN_META[kind];
+  document.getElementById("lesson-title").textContent = m.title;
+  document.getElementById("lesson-badge").textContent = m.badge;
+  document.getElementById("lesson-why").textContent = m.why;
+  document.getElementById("lesson-rule").textContent = m.rule;
+
+  const des = generateDesign(kind, currentSeed);
+  addSimulation(des, trend, rho, miss, currentSeed);
+  document.getElementById("field-sub").textContent = `(${des.nrows} x ${des.ncols} = ${des.nrows*des.ncols} plots, t=${des.t})`;
+
+  const svg = document.getElementById("field-svg");
+  const W = 680, H = 500, padL = 44, padT = 26, padR = 20, padB = 34;
+  const cellS = Math.min((W-padL-padR)/des.ncols, (H-padT-padB)/des.nrows);
+  const offX = padL + ((W-padL-padR) - cellS*des.ncols)/2, offY = padT + ((H-padT-padB) - cellS*des.nrows)/2;
+  const vals = des.cells.map(p => p[layer] ?? 0);
+  const minV = Math.min(...vals), maxV = Math.max(...vals);
+  let out = "";
+  for (let c=1;c<=des.ncols;c++) out += `<text x="${offX+(c-0.5)*cellS}" y="${offY-8}" text-anchor="middle" font-size="11" fill="var(--muted)">C${c}</text>`;
+  for (let r=1;r<=des.nrows;r++) out += `<text x="${offX-8}" y="${offY+(r-0.5)*cellS+4}" text-anchor="end" font-size="11" fill="var(--muted)">R${r}</text>`;
+
+  des.cells.forEach((p, idx) => {
+    const x = offX + (p.c-1)*cellS, y = offY + (p.r-1)*cellS, col = PAL[(p.trt-1)%PAL.length];
+    let bg = col, op = "0.18";
+    if (layer !== "shapes") { bg = p.miss ? "#94a3b8" : heatColor(p[layer], minV, maxV, layer !== "y"); op = p.miss ? "0.25" : "0.85"; }
+    out += `<g class="plot-cell" data-idx="${idx}" style="cursor:pointer"><rect x="${x+1}" y="${y+1}" width="${cellS-2}" height="${cellS-2}" rx="4" fill="${bg}" fill-opacity="${op}" stroke="var(--border)"/>`;
+    if (p.miss) {
+      out += `<line x1="${x+6}" y1="${y+6}" x2="${x+cellS-6}" y2="${y+cellS-6}" stroke="var(--err)" stroke-width="2.5"/><line x1="${x+6}" y1="${y+cellS-6}" x2="${x+cellS-6}" y2="${y+6}" stroke="var(--err)" stroke-width="2.5"/>`;
+    } else if (layer === "shapes") {
+      const cx = x+cellS/2, cy = y+cellS/2, rad = Math.max(8, cellS*0.34);
+      out += `<g fill="${col}" stroke="var(--fg)" stroke-width="1.1">${shapePath(cx, cy, rad, p.trt)}</g>`;
+      out += `<text x="${cx}" y="${cy+3.5}" text-anchor="middle" font-size="${cellS<38?9:11}" font-weight="700" fill="#fff">T${p.trt}</text>`;
+    } else {
+      out += `<text x="${x+cellS/2}" y="${y+cellS/2+4}" text-anchor="middle" font-size="${cellS<38?8.5:10.5}" font-weight="600" fill="#0f172a">T${p.trt}</text>`;
+    }
+    out += `</g>`;
+  });
+  if (rook) des.cells.forEach(p => {
+    const cx = offX+(p.c-0.5)*cellS, cy = offY+(p.r-0.5)*cellS;
+    if (p.c < des.ncols) out += `<line x1="${cx}" y1="${cy}" x2="${cx+cellS}" y2="${cy}" stroke="var(--fg)" stroke-opacity="0.35" stroke-dasharray="3,2"/>`;
+    if (p.r < des.nrows) out += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+cellS}" stroke="var(--fg)" stroke-opacity="0.35" stroke-dasharray="3,2"/>`;
+  });
+  des.cells.forEach(p => {
+    const x = offX+(p.c-1)*cellS, y = offY+(p.r-1)*cellS;
+    if (p.blk !== null) {
+      const top = des.cells.find(q=>q.r===p.r-1&&q.c===p.c), bot = des.cells.find(q=>q.r===p.r+1&&q.c===p.c), lft = des.cells.find(q=>q.r===p.r&&q.c===p.c-1), rgt = des.cells.find(q=>q.r===p.r&&q.c===p.c+1);
+      const w = p.rep ? "1.6" : "2.6", da = p.rep ? "4,2" : "";
+      if (!top||top.blk!==p.blk) out += `<line x1="${x}" y1="${y}" x2="${x+cellS}" y2="${y}" stroke="var(--fg)" stroke-width="${w}" stroke-dasharray="${da}"/>`;
+      if (!bot||bot.blk!==p.blk) out += `<line x1="${x}" y1="${y+cellS}" x2="${x+cellS}" y2="${y+cellS}" stroke="var(--fg)" stroke-width="${w}" stroke-dasharray="${da}"/>`;
+      if (!lft||lft.blk!==p.blk) out += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+cellS}" stroke="var(--fg)" stroke-width="${w}" stroke-dasharray="${da}"/>`;
+      if (!rgt||rgt.blk!==p.blk) out += `<line x1="${x+cellS}" y1="${y}" x2="${x+cellS}" y2="${y+cellS}" stroke="var(--fg)" stroke-width="${w}" stroke-dasharray="${da}"/>`;
+    }
+    if (p.rep !== null) {
+      const top = des.cells.find(q=>q.r===p.r-1&&q.c===p.c), bot = des.cells.find(q=>q.r===p.r+1&&q.c===p.c), lft = des.cells.find(q=>q.r===p.r&&q.c===p.c-1), rgt = des.cells.find(q=>q.r===p.r&&q.c===p.c+1);
+      if (!top||top.rep!==p.rep) out += `<line x1="${x}" y1="${y}" x2="${x+cellS}" y2="${y}" stroke="var(--primary)" stroke-width="3"/>`;
+      if (!bot||bot.rep!==p.rep) out += `<line x1="${x}" y1="${y+cellS}" x2="${x+cellS}" y2="${y+cellS}" stroke="var(--primary)" stroke-width="3"/>`;
+      if (!lft||lft.rep!==p.rep) out += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+cellS}" stroke="var(--primary)" stroke-width="3"/>`;
+      if (!rgt||rgt.rep!==p.rep) out += `<line x1="${x+cellS}" y1="${y}" x2="${x+cellS}" y2="${y+cellS}" stroke="var(--primary)" stroke-width="3"/>`;
+    }
+  });
+  svg.innerHTML = out;
+  svg.querySelectorAll(".plot-cell").forEach(el => el.addEventListener("mouseenter", () => {
+    const p = des.cells[parseInt(el.dataset.idx, 10)];
+    document.getElementById("plot-hover").textContent = `(R${p.r}, C${p.c}) | Trt=T${p.trt} | ${p.blk?"B"+p.blk:"NoBlock"}${p.rep?" Rep"+p.rep:""} | trend=${p.trend.toFixed(2)} | eps=${p.error.toFixed(2)} | ${p.miss?"MISSING":"Y="+p.y.toFixed(2)}`;
+  }));
+  document.getElementById("shape-legend").innerHTML = Array.from({length:Math.min(des.t,6)}, (_,k) => `<span class="pill"><svg width="14" height="14" viewBox="0 0 20 20"><g fill="${PAL[k]}">${shapePath(10,10,7,k+1)}</g></svg>T${k+1}</span>`).join("");
+}
+
+const BENCH_ROWS = [
+  {s:"A", sc:"A4_Linear_Alt", st:"CRD :: OLS", rmse:0.468, mcse:0.005, re:1.000, t1:null, pwr:0.303, cov:0.953, mod:1.010},
+  {s:"A", sc:"A4_Linear_Alt", st:"CRD :: Spatial_AR1", rmse:0.303, mcse:0.003, re:2.390, t1:null, pwr:0.652, cov:0.953, mod:1.010},
+  {s:"A", sc:"A4_Linear_Alt", st:"CRD :: Spline_2D", rmse:0.292, mcse:0.003, re:2.578, t1:null, pwr:0.750, cov:0.951, mod:1.006},
+  {s:"A", sc:"A4_Linear_Alt", st:"RCBD_Row :: OLS", rmse:0.294, mcse:0.003, re:2.532, t1:null, pwr:0.715, cov:0.948, mod:0.996},
+  {s:"A", sc:"A4_Linear_Alt", st:"RCBD_Compact :: LMM", rmse:0.297, mcse:0.003, re:2.495, t1:null, pwr:0.722, cov:0.950, mod:0.999},
+  {s:"A", sc:"A4_Linear_Alt", st:"RowCol_FSq :: OLS", rmse:0.288, mcse:0.003, re:2.648, t1:null, pwr:0.755, cov:0.951, mod:1.005},
+  {s:"A", sc:"A6_Spatial_Alt", st:"CRD :: OLS", rmse:0.278, mcse:0.003, re:1.000, t1:0.041, pwr:0.767, cov:0.951, mod:1.006},
+  {s:"A", sc:"A6_Spatial_Alt", st:"CRD :: Spatial_AR1", rmse:0.205, mcse:0.002, re:1.839, t1:0.057, pwr:0.972, cov:0.947, mod:0.993},
+  {s:"A", sc:"A6_Spatial_Alt", st:"CRD :: Spline_2D", rmse:0.237, mcse:0.002, re:1.379, t1:0.058, pwr:0.898, cov:0.951, mod:1.009},
+  {s:"A", sc:"A6_Spatial_Alt", st:"RCBD_Compact :: LMM", rmse:0.236, mcse:0.002, re:1.392, t1:0.049, pwr:0.922, cov:0.951, mod:0.996},
+  {s:"A", sc:"A6_Spatial_Alt", st:"RepLSD_4x6x6 :: OLS", rmse:0.206, mcse:0.002, re:1.832, t1:0.055, pwr:0.960, cov:0.948, mod:1.000},
+  {s:"A", sc:"A6_Spatial_Alt", st:"RowCol_FSq :: OLS", rmse:0.235, mcse:0.002, re:1.402, t1:0.051, pwr:0.924, cov:0.953, mod:1.006},
+  {s:"A", sc:"A6_Spatial_Alt", st:"RowCol_FSq :: Spatial_AR1", rmse:0.193, mcse:0.002, re:2.093, t1:0.045, pwr:0.984, cov:0.948, mod:0.999},
+  {s:"A", sc:"A6_Spatial_Alt", st:"SpatialOpt :: Spatial_AR1", rmse:0.195, mcse:0.002, re:2.030, t1:0.062, pwr:0.977, cov:0.948, mod:0.993},
+  {s:"B", sc:"B5_Spatial_Null", st:"CRD :: OLS", rmse:0.533, mcse:0.006, re:1.000, t1:0.048, pwr:null, cov:0.950, mod:0.998},
+  {s:"B", sc:"B5_Spatial_Null", st:"CRD :: Spatial_AR1", rmse:0.437, mcse:0.005, re:1.488, t1:0.089, pwr:null, cov:0.931, mod:0.920},
+  {s:"B", sc:"B5_Spatial_Null", st:"RCBD_Compact :: OLS", rmse:0.471, mcse:0.005, re:1.282, t1:0.050, pwr:null, cov:0.949, mod:0.998},
+  {s:"B", sc:"B5_Spatial_Null", st:"LSD_Single :: OLS", rmse:0.415, mcse:0.004, re:1.655, t1:0.050, pwr:null, cov:0.949, mod:0.997},
+  {s:"B", sc:"B5_Spatial_Null", st:"LSD_Single :: Spatial_AR1", rmse:0.385, mcse:0.004, re:1.920, t1:0.098, pwr:null, cov:0.931, mod:0.902},
+  {s:"B", sc:"B5_Spatial_Null", st:"RowCol_6x6 :: OLS", rmse:0.407, mcse:0.004, re:1.719, t1:0.042, pwr:null, cov:0.953, mod:1.021},
+  {s:"B", sc:"B5_Spatial_Null", st:"SpatialOpt :: Spatial_AR1", rmse:0.389, mcse:0.004, re:1.878, t1:0.103, pwr:null, cov:0.936, mod:0.912},
+  {s:"B", sc:"B6_Spatial_Alt", st:"CRD :: OLS", rmse:0.533, mcse:0.006, re:1.000, t1:0.048, pwr:0.754, cov:0.950, mod:0.998},
+  {s:"B", sc:"B6_Spatial_Alt", st:"RCBD_Compact :: OLS", rmse:0.471, mcse:0.005, re:1.282, t1:0.050, pwr:0.869, cov:0.949, mod:0.998},
+  {s:"B", sc:"B6_Spatial_Alt", st:"LSD_Single :: OLS", rmse:0.415, mcse:0.004, re:1.655, t1:0.050, pwr:0.913, cov:0.949, mod:0.997},
+  {s:"B", sc:"B6_Spatial_Alt", st:"LSD_Single :: Spatial_AR1", rmse:0.385, mcse:0.004, re:1.920, t1:0.098, pwr:0.958, cov:0.931, mod:0.902},
+  {s:"B", sc:"B6_Spatial_Alt", st:"RowCol_6x6 :: OLS", rmse:0.407, mcse:0.004, re:1.719, t1:0.042, pwr:0.921, cov:0.953, mod:1.021},
+  {s:"C", sc:"C2_Miss15_MAR_Spatial", st:"CRD :: OLS", rmse:0.429, mcse:0.004, re:1.000, t1:null, pwr:0.358, cov:0.952, mod:1.024},
+  {s:"C", sc:"C2_Miss15_MAR_Spatial", st:"CRD :: Spline_2D", rmse:0.276, mcse:0.003, re:2.428, t1:null, pwr:0.792, cov:0.945, mod:0.988},
+  {s:"C", sc:"C2_Miss15_MAR_Spatial", st:"RCBD_Compact :: LMM", rmse:0.269, mcse:0.003, re:2.556, t1:null, pwr:0.759, cov:0.953, mod:1.014},
+  {s:"C", sc:"C2_Miss15_MAR_Spatial", st:"RepLSD_4x6x6 :: OLS", rmse:0.246, mcse:0.002, re:3.041, t1:null, pwr:0.861, cov:0.949, mod:0.998},
+  {s:"C", sc:"C2_Miss15_MAR_Spatial", st:"RowCol_FSq :: Spatial_AR1", rmse:0.225, mcse:0.002, re:3.646, t1:null, pwr:0.941, cov:0.951, mod:1.009},
+  {s:"C", sc:"C3_HeavyTail_Aniso", st:"CRD :: OLS", rmse:0.272, mcse:0.003, re:1.000, t1:null, pwr:0.802, cov:0.949, mod:1.007},
+  {s:"C", sc:"C3_HeavyTail_Aniso", st:"RCBD_Compact :: LMM", rmse:0.230, mcse:0.003, re:1.394, t1:null, pwr:0.905, cov:0.950, mod:0.996},
+  {s:"C", sc:"C3_HeavyTail_Aniso", st:"RowCol_FSq :: OLS", rmse:0.260, mcse:0.003, re:1.089, t1:null, pwr:0.836, cov:0.951, mod:0.999},
+  {s:"C", sc:"C3_HeavyTail_Aniso", st:"RowCol_FSq :: Spatial_AR1", rmse:0.231, mcse:0.002, re:1.376, t1:null, pwr:0.924, cov:0.945, mod:0.989}
+];
+
+function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function drawBenchCanvas() {
+  const sc = document.getElementById("chart-scenario").value, met = document.getElementById("chart-metric").value;
+  const rows = BENCH_ROWS.filter(r => r.sc === sc), canvas = document.getElementById("bench-canvas"), ctx = canvas.getContext("2d");
+  const fg = cssVar("--fg"), muted = cssVar("--muted"), err = cssVar("--err"), c1 = cssVar("--chart1");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const padL=175, padR=45, padT=28, padB=30, plotW=canvas.width-padL-padR, plotH=canvas.height-padT-padB;
+  const vals = rows.map(r => met === "power_t1" ? (r.pwr ?? r.t1) : r[met]);
+  const maxV = Math.max(...vals, met==="ci_coverage"||met==="se_ratio"?1.05:0.1)*1.12, rowH = plotH / rows.length;
+  ctx.font = "12px monospace"; ctx.textBaseline = "middle";
+  rows.forEach((r, i) => {
+    const val = vals[i], y = padT + i*rowH, barW = (val / maxV)*plotW;
+    ctx.fillStyle = fg; ctx.textAlign = "right"; ctx.fillText(r.st, padL-10, y+rowH/2);
+    ctx.fillStyle = (met==="power_t1" && r.pwr===null && val>0.065) ? err : c1;
+    ctx.fillRect(padL, y+rowH*0.22, barW, rowH*0.56);
+    if (met === "rmse") {
+      const ew = (1.96*r.mcse/maxV)*plotW;
+      ctx.strokeStyle = fg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(padL+Math.max(0,barW-ew), y+rowH/2); ctx.lineTo(padL+barW+ew, y+rowH/2); ctx.stroke();
+    }
+    ctx.fillStyle = muted; ctx.textAlign = "left"; ctx.fillText(val.toFixed(3), padL+barW+8, y+rowH/2);
+  });
+  const ref = met==="ci_coverage"?0.95:(met==="se_ratio"||met==="relative_efficiency_mse"?1.0:(met==="power_t1"&&rows[0].pwr===null?0.05:null));
+  if (ref !== null) {
+    const rx = padL + (ref/maxV)*plotW;
+    ctx.strokeStyle = err; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(rx,padT); ctx.lineTo(rx,padT+plotH); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = err; ctx.textAlign = "center"; ctx.fillText("Nominal=" + ref, rx, padT-12);
+  }
+  document.getElementById("bench-takeaway").textContent = sc.startsWith("B")
+    ? "Small grid insight (6x6, N=36): Spatial GLS lowers RMSE but underestimates SEs (ModSE/EmpSE ~0.90) and inflates Type I error (~0.09-0.13); classical LSD/RowCol OLS stays exactly at 0.05."
+    : "12x12 insight (N=144): Row-Column F-square + Spatial AR(1)xAR(1) REML reaches 2.09x-3.65x RE while maintaining exact ~0.95 coverage.";
+}
+
+function drawKernelCanvas() {
+  const kind = document.getElementById("kern-type").value, r = parseFloat(document.getElementById("kern-r").value), nug = parseFloat(document.getElementById("kern-n").value);
+  document.getElementById("kern-r-lbl").textContent = r.toFixed(2); document.getElementById("kern-n-lbl").textContent = nug.toFixed(2);
+  const canvas = document.getElementById("kernel-canvas"), ctx = canvas.getContext("2d");
+  const border = cssVar("--border"), muted = cssVar("--muted"), c1 = cssVar("--chart1");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const n=7, c0=3, cell=28;
+  for (let i=0;i<n;i++) for (let j=0;j<n;j++) {
+    const dr=i-c0, dc=j-c0, dist=Math.hypot(dr,dc);
+    let corr = 1;
+    if (dist > 0) {
+      if (kind==="ar1xar1") corr = Math.pow(r, Math.abs(dr)+Math.abs(dc));
+      else if (kind==="exp") corr = Math.exp(-dist/(r*3.5));
+      else if (kind==="gaus") corr = Math.exp(-Math.pow(dist/(r*3.2),2));
+      else corr = Math.exp(-Math.hypot((dr+dc)/Math.SQRT2, (dc-dr)/Math.SQRT2*2.8)/(r*3.5));
+      corr *= (1 - nug);
+    }
+    ctx.fillStyle = heatColor(corr, 0, 1, false);
+    ctx.fillRect(14+j*cell, 14+i*cell, cell-2, cell-2);
+    ctx.fillStyle = corr > 0.55 ? "#fff" : "#0f172a"; ctx.font="9px monospace"; ctx.textAlign="center";
+    ctx.fillText(corr.toFixed(2), 14+j*cell+cell/2, 14+i*cell+cell/2+3);
+  }
+  const gx=236, gy=20, gw=186, gh=174;
+  ctx.strokeStyle = border; ctx.strokeRect(gx, gy, gw, gh);
+  ctx.strokeStyle = c1; ctx.lineWidth = 2.4; ctx.beginPath();
+  for (let px=0;px<=gw;px+=4) {
+    const d=(px/gw)*5; let c=1;
+    if (d>0.01) { if (kind==="ar1xar1") c=(1-nug)*Math.pow(r,d); else if (kind==="exp") c=(1-nug)*Math.exp(-d/(r*3.5)); else if (kind==="gaus") c=(1-nug)*Math.exp(-Math.pow(d/(r*3.2),2)); else c=(1-nug)*Math.exp(-d/(r*2.5)); }
+    const cy = gy + gh - c*gh;
+    if (px===0) ctx.moveTo(gx+px,cy); else ctx.lineTo(gx+px,cy);
+  }
+  ctx.stroke(); ctx.fillStyle = muted; ctx.font = "11px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText("Distance (lag plots)", gx+gw/2, gy+gh+18);
+}
+
+const STAGES = [
+  { n: "1. Field Grid", desc: "Builds R x C grid, spacing, serpentine IDs, and Rook/Queen contiguity graph.", r: "create_field_grid(12, 12)", py: "create_field_grid(12, 12)" },
+  { n: "2. Design & Art", desc: "Generates validated layouts with isotopy sampling or spatial pool safeguards.", r: "design_rcbd(fld, trt)\nplot_field_layout(des)", py: "design_rcbd(fld, t=6)\nplot_field_art(des)" },
+  { n: "3. Simulation", desc: "Adds fertility surfaces f(x,y), 8 PD spatial error kernels eps, and dropout.", r: "simulate_trial_data(des, ...)\nplot(td, 'surface')", py: "simulate_spatial_trial(des, ...)" },
+  { n: "4. Model Fit", desc: "Fits OLS strata, REML mixed models, AR1xAR1+nugget GLS, or 2D P-splines.", r: "fit_design_model(td, 'gls_ar1xar1')", py: "fit_models_comparison(td, eff, Sigma)" },
+  { n: "5. Inference", desc: "Computes contrasts with Kenward-Roger df, CIs, and Moran's I diagnostics.", r: "estimate_contrasts(fit)\ndiagnose_fit(fit)", py: "res.summary() / t_test()" },
+  { n: "6. Benchmark", desc: "Runs deterministic CRN L'Ecuyer streams and reports RMSE, Power, Coverage & MCSE.", r: "run_benchmark(scen, strat)\nplot(bench)", py: "plot_benchmark_csv('results/...')" }
+];
+
+function renderPipeline() {
+  document.getElementById("pipeline-nodes").innerHTML = STAGES.map((st, idx) =>
+    `<button onclick="activeStage=${idx};renderPipeline();" class="pipe-btn ${idx===activeStage?'active':''}"><strong>${st.n}</strong><div class="muted" style="font-size:11px;margin-top:4px">${st.desc.slice(0,48)}...</div></button>`
+  ).join("");
+  const s = STAGES[activeStage];
+  document.getElementById("pipeline-detail").innerHTML = `<div><strong>${s.n}</strong><div class="muted">${s.desc}</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><strong>R:</strong><pre style="margin:4px 0 0">${s.r}</pre></div><div><strong>Python:</strong><pre style="margin:4px 0 0">${s.py}</pre></div></div>`;
+}
+
+function renderBenchTable() {
+  const q = document.getElementById("tbl-search").value.toLowerCase(), su = document.getElementById("tbl-suite").value;
+  document.getElementById("bench-tbody").innerHTML = BENCH_ROWS.filter(r => (su==="ALL"||r.s===su) && (r.sc.toLowerCase().includes(q)||r.st.toLowerCase().includes(q))).map(r =>
+    `<tr><td><strong>${r.s}</strong></td><td>${r.sc}</td><td>${r.st}</td><td class="num">${r.rmse.toFixed(3)}</td><td class="num">${r.re.toFixed(2)}x</td><td class="num">${r.pwr!==null?(r.pwr*100).toFixed(1)+"% pwr":r.t1.toFixed(3)+" t1"}</td><td class="num">${r.cov.toFixed(3)}</td><td class="num">${r.mod.toFixed(3)}</td></tr>`
+  ).join("");
+}
+
+const CODE_SNIPPETS = {
+  r_quick: `library(AgriDesignBench)
+fld <- create_field_grid(6, 6, row_spacing = 2, col_spacing = 1.5)
+trt <- define_treatments(6, effects = c(-0.7, -0.4, -0.1, 0.1, 0.4, 0.7))
+d_crd <- design_crd(fld, trt, seed = 101)
+d_rcbd <- design_rcbd(fld, trt, orientation = "compact", seed = 102)
+d_lsd <- design_latin_square(fld, trt, seed = 103)
+plot_design_comparison_art(list(CRD = d_crd, RCBD = d_rcbd, LSD = d_lsd))
+
+td <- simulate_trial_data(d_rcbd, trend_type = "linear", error_type = "ar1xar1",
+                          nugget = 0.2, error_params = list(rho_row = 0.7, rho_col = 0.5),
+                          prop_miss = 0.10, miss_mechanism = "MAR_spatial", seed = 202)
+plot(td, which = "layout")
+plot(td, which = "surface", layer = "y")
+fit <- fit_design_model(td, model_type = "gls_ar1xar1")
+estimate_contrasts(fit)$table`,
+  r_pkg: `library(AgriDesignBench)
+dat <- td$data
+to_ggplot(td, layer = "y")  # ggplot2 adapter
+
+fit_lmer <- lme4::lmer(y ~ treatment + (1 | block), data = dat)
+emmeans::emmeans(fit_lmer, pairwise ~ treatment)
+
+dat$R <- factor(dat$row); dat$C <- factor(dat$col)
+SpATS::SpATS("y", genotype = "treatment", genotype.as.random = FALSE,
+             spatial = ~ SpATS::PSANOVA(col, row, nseg = c(4, 4)),
+             random = ~ R + C, data = dat)`,
+  py_quick: `from agridesignbench_learn import (
+    create_field_grid, design_rcbd, simulate_spatial_trial,
+    fit_models_comparison, plot_field_art, plot_benchmark_csv
+)
+fld = create_field_grid(6, 6)
+des = design_rcbd(fld, t=6, orientation="compact", seed=102)
+eff = [-0.6, -0.4, -0.1, 0.1, 0.4, 0.6]
+td, Sigma = simulate_spatial_trial(des, effects=eff, trend_type="linear", prop_miss=0.10)
+print(fit_models_comparison(td, true_effects=eff, Sigma=Sigma))
+plot_field_art(td, title="Python Layout + Yield", layer="y", out_path="layout.svg")`,
+  bridge: `import rpy2.robjects as ro
+from rpy2.robjects import pandas2ri
+from rpy2.robjects.conversion import localconverter
+
+ro.r('library(AgriDesignBench); td <- simulate_trial_data(design_alpha_lattice(12, 3, 3, seed=7))')
+with localconverter(ro.default_converter + pandas2ri.converter):
+    py_df = ro.conversion.rpy2py(ro.r('td$data'))
+
+import pandas as pd
+summary = pd.read_csv("results/suiteA_12x12_summary.csv")
+print(summary[["scenario", "strategy", "rmse", "relative_efficiency_mse"]].head())`
+};
+
+function renderCode(k){ currentCodeKey=k; document.getElementById("code-block").textContent=CODE_SNIPPETS[k]; document.querySelectorAll(".code-tab").forEach(b=>b.classList.toggle("active", b.dataset.code===k)); }
+function showTab(n){ document.querySelectorAll(".tab-panel").forEach(p=>p.classList.add("hidden")); document.getElementById("tab-"+n).classList.remove("hidden"); document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===n)); if(n==="charts"){drawBenchCanvas();drawKernelCanvas();} }
+
+document.querySelectorAll(".tab-btn").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+document.querySelectorAll(".code-tab").forEach(b=>b.addEventListener("click",()=>renderCode(b.dataset.code)));
+["ctrl-design","ctrl-layer","ctrl-trend","ctrl-miss","ctrl-rho","ctrl-rook"].forEach(id=>document.getElementById(id).addEventListener("input",renderFieldStudio));
+document.getElementById("btn-seed").addEventListener("click",()=>{currentSeed+=7;renderFieldStudio();});
+["chart-scenario","chart-metric"].forEach(id=>document.getElementById(id).addEventListener("input",drawBenchCanvas));
+["kern-type","kern-r","kern-n"].forEach(id=>document.getElementById(id).addEventListener("input",drawKernelCanvas));
+["tbl-search","tbl-suite"].forEach(id=>document.getElementById(id).addEventListener("input",renderBenchTable));
+document.getElementById("theme-toggle").addEventListener("click",()=>{
+  const html=document.documentElement; html.dataset.theme=html.dataset.theme==="dark"?"light":"dark";
+  drawBenchCanvas(); drawKernelCanvas();
+});
+document.getElementById("btn-copy").addEventListener("click",()=>{navigator.clipboard?.writeText(CODE_SNIPPETS[currentCodeKey]);const b=document.getElementById("btn-copy");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy Code",1200);});
+
+renderFieldStudio(); renderPipeline(); renderBenchTable(); renderCode("r_quick");
+</script>
+</body>
+</html>

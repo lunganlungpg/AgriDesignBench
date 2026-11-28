@@ -1,0 +1,10 @@
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+statsmodels>=0.14
+matplotlib>=3.7
+# Optional ecosystem integrations:
+# seaborn>=0.13
+# plotly>=5.18
+# scikit-gstat>=1.0
+# rpy2>=3.5

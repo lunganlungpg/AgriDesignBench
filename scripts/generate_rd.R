@@ -34,7 +34,7 @@ format_usage_fn <- function(fn_name, fn_obj, is_s3_print = FALSE) {
       )
     }
   }
-  prefix <- if (is_s3_print && grepl("^(print|summary)\\.", fn_name)) {
+  prefix <- if (is_s3_print && grepl("^(plot|print|summary)\\.", fn_name)) {
     meth <- sub("\\..*$", "", fn_name)
     cls <- sub("^[^.]+\\.", "", fn_name)
     sprintf("\\method{%s}{%s}(", meth, cls)

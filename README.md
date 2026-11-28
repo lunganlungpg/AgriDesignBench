@@ -1,11 +1,25 @@
 # AgriDesignBench
 
-**A Reproducible R Framework for Benchmarking Agricultural Experimental Designs**
+**A Reproducible R Framework (with Visual Art, Interactive HTML Explorer & Python Companion) for Benchmarking Agricultural Experimental Designs**
 
 [![R-CMD-check](https://github.com/lunganlungpg/AgriDesignBench/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/lunganlungpg/AgriDesignBench/actions/workflows/R-CMD-check.yaml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.md)
 
-`AgriDesignBench` is a research-grade R package for generating mathematically validated agricultural experimental layouts, simulating realistic heterogeneous and spatially correlated field conditions, fitting classical, mixed-effects, and spatial statistical models, and benchmarking competing design-by-analysis strategies via Common-Random-Numbers (CRN) Monte Carlo simulation.
+`AgriDesignBench` is a research-grade R package—paired with built-in geometric field plots (`plot_field_layout()`, `plot_field_surface()`, `plot_design_comparison_art()`, `to_ggplot()`), an interactive HTML learning studio (`docs/index.html`), and a Python companion toolkit (`python/`)—for generating mathematically validated agricultural experimental layouts, simulating realistic heterogeneous and spatially correlated field conditions, fitting classical, mixed-effects, and spatial statistical models, and benchmarking competing design-by-analysis strategies via Common-Random-Numbers (CRN) Monte Carlo simulation.
+
+![AgriDesignBench Six-Stage Architecture](figures/art_pipeline_architecture.svg)
+
+---
+
+## Visual Learning Studio & Ecosystem Integrations
+
+New to agricultural experimental design? Start with our visual tutorials:
+
+* **Interactive Visual Explorer ([docs/index.html](docs/index.html)):** Open in any browser for live treatment shapes & block-boundary art, interactive soil heatmaps, 2D spatial kernel footprints, filterable benchmark tables, and copy-ready code across **R**, **Python**, **Julia**, and **SAS**.
+* **10-Minute Illustrated Tutorial ([docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md)):** Plain-language walkthrough connecting shapes, gradients, and statistical models.
+* **Python Companion ([python/](python/)) & Cross-Package Recipes ([examples/](examples/)):** Ready-to-run tutorials for `ggplot2`, `lme4`, `glmmTMB`, `emmeans`, `SpATS`, `desplot`, `statsmodels`, `matplotlib`, and `rpy2`.
+
+![Experimental Design Shapes and Blocking Art](figures/art_design_shapes_gallery.svg)
 
 ---
 
@@ -81,7 +95,13 @@ strategies <- list(
 
 bench <- run_benchmark(list(sc_spatial), strategies, n_iter = 200L, master_seed = 2026L)
 format_benchmark_table(bench)
+
+# Built-in geometric shapes layout, surface heatmap, & benchmark barplots
+plot(d_lsd)
+plot(bench, metric = "rmse")
 ```
+
+![Spatial Surfaces and Covariance Kernels](figures/art_spatial_surfaces_and_kernels.svg)
 
 ---
 

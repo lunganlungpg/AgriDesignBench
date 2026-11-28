@@ -1,3 +1,7 @@
+# AgriDesignBench 0.1.2
+
+* Resolved `brace_linter` finding in `evaluate_field_trend()`, removed deprecated `cyclocomp_linter` config override in `.lintr`, and updated CI `Run lintr` workflow to install the package before linting so `object_usage_linter` resolves package symbols cleanly.
+
 # AgriDesignBench 0.1.1
 
 * Improved cross-platform test stability in `test-milestone5-models.R` by using `nlme::glsControl(opt = "optim")` for the reference `corExp` fit on Linux (`nlminb` false-convergence avoidance).

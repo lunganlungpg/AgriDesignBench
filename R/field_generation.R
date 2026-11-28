@@ -304,7 +304,11 @@ evaluate_field_trend <- function(field,
       delta <- get_par("delta", 2.0)
       axis <- get_par("axis", "row")
       cutoff <- get_par("cutoff", 0.0)
-      coord <- if (axis == "row") xn else if (axis == "col") yn else {
+      coord <- if (axis == "row") {
+        xn
+      } else if (axis == "col") {
+        yn
+      } else {
         stop("`params$axis` for step trend must be 'row' or 'col'.", call. = FALSE)
       }
       delta * as.numeric(coord > cutoff)

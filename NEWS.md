@@ -1,3 +1,7 @@
+# AgriDesignBench 0.2.1
+
+* Switched visualization device assertions in `test-milestone8-visualization.R` from `grDevices::svg()` to `grDevices::pdf()` (and verified clean device restoration) for headless macOS runners without XQuartz/Cairo.
+
 # AgriDesignBench 0.2.0
 
 * Added built-in geometric layout, spatial surface, covariance, and benchmark visualization functions (`plot_field_layout()`, `plot_field_surface()`, `plot_covariance_heatmap()`, `plot_benchmark_metrics()`, `plot_design_comparison_art()`, optional `to_ggplot()` adapter, and S3 `plot()` methods for `agri_design`, `agri_trial_data`, `agri_cov`, and `agri_benchmark`).

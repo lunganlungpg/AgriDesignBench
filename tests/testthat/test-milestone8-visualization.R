@@ -1,6 +1,7 @@
 test_that("Visualization helpers and S3 plot methods render cleanly without device leaks", {
-  tmp_svg <- tempfile(fileext = ".svg")
-  on.exit(unlink(tmp_svg), add = TRUE)
+  tmp_pdf <- tempfile(fileext = ".pdf")
+  on.exit(unlink(tmp_pdf), add = TRUE)
+  dev_before <- grDevices::dev.cur()
 
   fld <- create_field_grid(6, 6)
   trt <- define_treatments(6, effects = c(-0.6, -0.4, -0.1, 0.1, 0.4, 0.6))
@@ -30,7 +31,7 @@ test_that("Visualization helpers and S3 plot methods render cleanly without devi
   )
   bench <- run_benchmark(list(sc), sts, n_iter = 10L, verbose = FALSE)
 
-  grDevices::svg(tmp_svg, width = 8, height = 6)
+  grDevices::pdf(tmp_pdf, width = 8, height = 6)
   expect_s3_class(plot(d_lsd), "agri_design")
   expect_s3_class(plot(d_al), "agri_design")
   expect_s3_class(plot(td, which = "layout"), "agri_trial_data")
@@ -44,8 +45,9 @@ test_that("Visualization helpers and S3 plot methods render cleanly without devi
   expect_true(is.list(plot_design_comparison_art(list(CRD = d_crd, RCBD = d_rcbd, LSD = d_lsd))))
   grDevices::dev.off()
 
-  expect_true(file.exists(tmp_svg))
-  expect_gt(file.info(tmp_svg)$size, 2000)
+  expect_identical(grDevices::dev.cur(), dev_before)
+  expect_true(file.exists(tmp_pdf))
+  expect_gt(file.info(tmp_pdf)$size, 2000)
 
   if (requireNamespace("ggplot2", quietly = TRUE)) {
     p1 <- to_ggplot(d_rcbd)

@@ -5,6 +5,6 @@ bibentry(
   title    = "AgriDesignBench: Reproducible Benchmarking Framework for Agricultural Experimental Designs",
   author   = person(given = "Lunganlung", family = "P. G."),
   year     = "2026",
-  note     = "R package version 0.2.0",
+  note     = "R package version 0.2.1",
   url      = "https://github.com/lunganlungpg/AgriDesignBench"
 )

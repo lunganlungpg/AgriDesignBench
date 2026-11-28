@@ -1,6 +1,6 @@
 # Learn AgriDesignBench Visually in 10 Minutes (R, Python & Other Packages)
 
-Welcome to the step-by-step visual tutorial for **AgriDesignBench** (`v0.2.0`). This guide uses plain language, diagrams, shapes, plots, tables, R code, and Python code so anyone—from agronomy students to biometricians—can learn modern experimental benchmarking quickly.
+Welcome to the step-by-step visual tutorial for **AgriDesignBench** (`v0.2.1`). This guide uses plain language, diagrams, shapes, plots, tables, R code, and Python code so anyone—from agronomy students to biometricians—can learn modern experimental benchmarking quickly.
 
 > **Interactive Explorer:** Open [docs/index.html](index.html) in any browser to play interactively with all 8 field layouts, soil gradients, spatial covariance kernels, benchmark charts, and copy-ready code!
 

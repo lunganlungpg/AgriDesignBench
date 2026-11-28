@@ -1,0 +1,40 @@
+Package: AgriDesignBench
+Title: Reproducible Benchmarking Framework for Agricultural Experimental Designs
+Version: 0.1.0
+Authors@R: c(
+    person("Lunganlung", "P. G.", role = c("aut", "cre"),
+           email = "lunganlung@icar.gov.in"))
+Description: A research-grade, reproducible framework for generating
+    agricultural experimental layouts (CRD, RCBD, Latin square, row-column,
+    BIBD, alpha-lattice, and randomization-safeguarded spatially optimized
+    allocations), simulating realistic heterogeneous and spatially correlated
+    field trials, fitting classical, mixed-effects, and spatial statistical
+    models, and benchmarking designs via Monte Carlo operating characteristics.
+License: MIT + file LICENSE
+URL: https://github.com/lunganlungpg/AgriDesignBench
+BugReports: https://github.com/lunganlungpg/AgriDesignBench/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.2
+Depends:
+    R (>= 4.0.0)
+Imports:
+    Matrix,
+    mgcv,
+    parallel,
+    stats,
+    utils
+Suggests:
+    emmeans,
+    glmmTMB,
+    knitr,
+    lintr,
+    lme4,
+    lmerTest,
+    nlme,
+    pbkrtest,
+    rmarkdown,
+    roxygen2,
+    SpATS,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr

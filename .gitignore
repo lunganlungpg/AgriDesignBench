@@ -1,0 +1,18 @@
+# R build, check, and session artifacts
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rcheck/
+*.tar.gz
+_site/
+
+# Large simulation binary caches (CSV summaries and SVG figures remain tracked)
+results/*.rds
+
+# OS / Editor / Scratch
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+__pycache__/

@@ -1,0 +1,86 @@
+---
+title: "AgriDesignBench: Methodology, Design Generation, Spatial Simulation, and Benchmarking"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AgriDesignBench Overview}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+## 1. Framework Philosophy
+
+`AgriDesignBench` separates **experimental design generation**, **randomization**, **field-condition simulation**, **statistical model fitting**, **contrast estimation**, and **Monte Carlo evaluation** into modular stages. This prevents conflating design efficiency (e.g., canonical A-optimality of $C_{\mathrm{trt}}$) with model-fitting efficiency or small-sample inference calibration.
+
+## 2. Quick Start: Generating and Validating Designs
+
+```{r designs, eval=FALSE}
+library(AgriDesignBench)
+
+fld12 <- create_field_grid(12, 12, row_spacing = 2, col_spacing = 1.5)
+trt6  <- define_treatments(6, effects = c(-0.35, -0.35, 0, 0, 0.35, 0.35))
+
+# Equal-resource 12x12 layouts (r = 24 replicates per treatment)
+d_crd  <- design_crd(fld12, trt6, seed = 101)
+d_rcbd <- design_rcbd(fld12, trt6, orientation = "compact", seed = 102)
+d_rep  <- design_latin_square(fld12, trt6, n_square_rows = 2, n_square_cols = 2, seed = 103)
+d_rc   <- design_row_column(fld12, trt6, seed = 104)
+d_opt  <- design_spatial_optimal(fld12, trt6, safeguard_mode = "epsilon_pool", seed = 105)
+
+# Balanced Incomplete Block Design and Alpha-Lattice
+d_bibd  <- design_bibd(treatments = 7, k = 3, b = 7, seed = 106)
+d_alpha <- design_alpha_lattice(treatments = 12, k = 3, r = 3,
+                                field = create_field_grid(4, 9), seed = 107)
+```
+
+## 3. Simulating Spatial Field Heterogeneity and Missing Plots
+
+```{r simulate, eval=FALSE}
+td <- simulate_trial_data(
+  d_rc,
+  mu = 5.2,
+  trend_type = "linear",
+  trend_params = list(beta_row = 0.8, beta_col = 0.2),
+  error_type = "ar1xar1",
+  sigma2 = 0.25,
+  nugget = 0.20,
+  error_params = list(rho_row = 0.70, rho_col = 0.50),
+  prop_miss = 0.10,
+  miss_mechanism = "MAR_spatial",
+  seed = 202
+)
+
+fit_ols <- fit_design_model(td, model_type = "lm_rowcol")
+fit_sp  <- fit_design_model(td, model_type = "gls_ar1xar1")
+
+diagnose_fit(fit_ols)$morans_i_raw
+diagnose_fit(fit_sp)$morans_i_norm
+```
+
+## 4. Reproducible Common-Random-Numbers Benchmarking
+
+```{r benchmark, eval=FALSE}
+sc <- define_field_scenario(
+  name = "Spatial_AR1",
+  field = fld12,
+  treatments = trt6,
+  error_type = "ar1xar1",
+  sigma2 = 1.0,
+  nugget = 0.20,
+  error_params = list(rho_row = 0.70, rho_col = 0.50)
+)
+
+strategies <- list(
+  define_benchmark_strategy("CRD :: OLS", design_crd, model_type = "lm_crd"),
+  define_benchmark_strategy("RCBD_Compact :: LMM", design_rcbd,
+                            design_args = list(orientation = "compact"), model_type = "lmm_block"),
+  define_benchmark_strategy("RowCol_FSq :: OLS", design_row_column, model_type = "lm_rowcol"),
+  define_benchmark_strategy("RowCol_FSq :: Spatial_AR1", design_row_column, model_type = "gls_ar1xar1")
+)
+
+bench <- run_benchmark(list(sc), strategies, n_iter = 200L, n_cores = 2L, master_seed = 2026L)
+format_benchmark_table(bench)
+```

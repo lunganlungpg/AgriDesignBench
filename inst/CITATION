@@ -1,0 +1,10 @@
+citHeader("To cite AgriDesignBench in publications use:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "AgriDesignBench: Reproducible Benchmarking Framework for Agricultural Experimental Designs",
+  author   = person(given = "Lunganlung", family = "P. G."),
+  year     = "2026",
+  note     = "R package version 0.1.0",
+  url      = "https://github.com/lunganlungpg/AgriDesignBench"
+)

@@ -1,0 +1,10 @@
+^\.Rproj\.user$
+.*\.Rproj$
+^\.git
+^\.github$
+^\.lintr$
+^scripts$
+^results$
+^figures$
+^manuscript$
+^docs$

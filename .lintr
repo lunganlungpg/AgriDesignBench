@@ -1,0 +1,11 @@
+linters: linters_with_defaults(
+    line_length_linter(110),
+    object_name_linter = NULL,
+    cyclocomp_linter = NULL,
+    commented_code_linter = NULL
+  )
+exclusions: list(
+    "tests/testthat.R",
+    "scripts/",
+    "data-raw/"
+  )

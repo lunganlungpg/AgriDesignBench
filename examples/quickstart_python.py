@@ -62,7 +62,7 @@ def main() -> None:
     print(comp.to_string(index=False))
 
     # 4. Generate Python SVG visual layout + benchmark summary plot from R CSV results
-    fig1 = plot_field_art(
+    plot_field_art(
         td_rcbd,
         title="Python View: 6x6 Compact RCBD + Yield Surface + 10% Missingness",
         layer="y",
@@ -72,7 +72,7 @@ def main() -> None:
 
     csv_a = ROOT / "results" / "suiteA_12x12_summary.csv"
     if csv_a.exists():
-        fig2 = plot_benchmark_csv(
+        plot_benchmark_csv(
             str(csv_a),
             scenario_filter="A6_Spatial_Alt",
             out_path=str(out_dir / "python_suiteA_spatial.svg"),

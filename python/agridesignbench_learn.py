@@ -12,7 +12,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from scipy.linalg import cholesky
-import statsmodels.api as sm
 import statsmodels.formula.api as smf
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
@@ -308,7 +307,6 @@ def plot_field_art(
     """Render geometric plot art with block borders, colorblind shapes, and optional heatmap."""
     nrows = int(df["row"].max())
     ncols = int(df["col"].max())
-    t = int(df["trt_idx"].max())
 
     fig, ax = plt.subplots(figsize=(max(6.0, ncols * 0.65), max(5.0, nrows * 0.6)))
     ax.set_xlim(0.4, ncols + 0.6)
